@@ -11,10 +11,11 @@ inicar sesión, depende del usuario una vista u otra
 tipos usuarios: cliente, administrador sistemas e interventor (dice los horarios)
 
 cliente: reservar viaje - apartado de trenes reservados (cancelar o modificar)
+*modificar ¿qué modifico? hora, día, destino, etc...*
 
+*que lo expliquen un poco mejor, ¿se podrían fusionar en uno? dos por separado no tiene sentido*
 admin: trenes y trayectos y horas (puede borrar o añadir) - panel de norificaciones (bandeja de entrada por si el usuario pide ayuda, opcional)
     puede registrar admins e interventores
-    
 interventor: modificar horarios y viajes (en caso de retraso), envia los avisos (correo o notificación)
 
 
@@ -22,3 +23,4 @@ un usuario puede borrar su cuenta y modificar los datos
 para iniciar sesión con el dni o con el carnet generado y la contraseña
 
 botón de ayuda (facilito, opcional)
+*se quita*
