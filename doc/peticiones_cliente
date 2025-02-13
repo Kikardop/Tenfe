@@ -1,21 +1,22 @@
 tenfe
 (diseño igual renfe)
 
-pantalla incial: horarios, destino y origen (no hace  falta estar registrado)
+pantalla incial: horarios, destino y origen 
+hay que estar registrado para poder reservar un viaje
 
 para registrarse: nombre, apellidos, correo, dni y contraseña
 al regtistrarse se genera un carnet (id como tarjeta renfe) 
 
 inicar sesión, depende del usuario una vista u otra
 
-tipos usuarios: cliente, administrador sistemas e interventor (dice los horarios)
+tipos usuarios: cliente, administrador 
 
 cliente: reservar viaje - apartado de trenes reservados (cancelar o modificar hora)
 
 
-admin: trenes y trayectos y horas (puede borrar o añadir) - panel de norificaciones (informar de retrasos ¿cómo?)
+admin: trenes y trayectos y horas (puede borrar o añadir) - panel de norificaciones (informar de retrasos, se escribe manualmente y se muestra un pequeño apartado en el propio billete del usuario)
     puede crear nuevos admins
-
+*El retraso simplemente dice: 'tren con retraso' - no hay que especifir ni tiempo ni nada
 
 un usuario puede borrar su cuenta y modificar los datos
 para iniciar sesión con el dni o con el carnet generado y la contraseña
