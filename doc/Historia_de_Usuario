@@ -2,19 +2,17 @@ Usuario Standar
 
 -Registrarse
 -Iniciar sesión
--Buscar viajes   }
-                 } (estando registrado o no)
--Reservar viajes }
+-Buscar viajes   
+-Reservar viajes 
 -Editar Perfil
 -Eliminar Perfil
 -Cancelar viajes
--Modificar viajes?
 
 
 Usuario Admin
+
 -Añadir viajes
 -Cancelar viajes
 -Modificar viajes
--Crear admins?
--Eliminar Usuarios?
--Editar Datos de Usuarios?
+-Avisar de retrasos
+-Crear administradores
