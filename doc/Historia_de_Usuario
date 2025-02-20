@@ -1,18 +1,15 @@
-Usuario Standar
 
--Registrarse
--Iniciar sesión
--Buscar viajes   
--Reservar viajes 
--Editar Perfil
--Eliminar Perfil
--Cancelar viajes
+1. Registrar usuarios
+2. Iniciar sesión
+3. Buscar viajes
+4. Reservar viajes
+5. Modificar hora de las reservas
+6. Editar perfil de los usuarios
+7. Eliminar perfil de usuario
+8. Cancelar reservas
 
-
-Usuario Admin
-
--Añadir viajes
--Cancelar viajes
--Modificar viajes
--Avisar de retrasos
--Crear administradores
+9. Añadir viajes
+10. Eliminar viajes
+11. Modificar viajes
+12. Avisar de retrasos 
+13. Crear administradores
