@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: localhost:3306
--- Tiempo de generación: 25-02-2025 a las 21:40:41
+-- Tiempo de generación: 26-02-2025 a las 10:18:00
 -- Versión del servidor: 10.6.18-MariaDB-0ubuntu0.22.04.1
 -- Versión de PHP: 8.1.2-1ubuntu2.20
 
@@ -28,7 +28,7 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `ADMINISTRADOR` (
-  `DNI` varchar(20) NOT NULL,
+  `DNI` varchar(9) NOT NULL,
   `ID_ADMIN` int(11) NOT NULL,
   `EMAIL` varchar(100) NOT NULL,
   `CONTRASEÑA` varchar(255) NOT NULL,
@@ -101,9 +101,9 @@ CREATE TABLE `RESERVAS` (
 --
 
 CREATE TABLE `TREN` (
-  `MATRICULA` varchar(20) NOT NULL,
-  `VAGONES` int(11) NOT NULL,
-  `ASIENTOS` int(11) NOT NULL
+  `MATRICULA` int(7) NOT NULL,
+  `VAGONES` int(2) NOT NULL,
+  `ASIENTOS` int(4) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -113,16 +113,16 @@ CREATE TABLE `TREN` (
 --
 
 CREATE TABLE `USUARIO` (
-  `DNI` varchar(20) NOT NULL,
-  `ID_USUARIO` int(11) NOT NULL,
-  `EMAIL` varchar(100) NOT NULL,
-  `CONTRASEÑA` varchar(255) NOT NULL,
-  `TELEFONO` int(11) NOT NULL,
-  `NOMBRE` varchar(50) NOT NULL,
-  `APELLIDOS` varchar(100) NOT NULL,
-  `FECHA_NACIMINETO` date NOT NULL,
-  `PAIS` varchar(50) NOT NULL,
-  `CODIGO_POSTAL` varchar(10) NOT NULL
+  `DNI` int(9) NOT NULL,
+  `ID_USUARIO` int(10) NOT NULL,
+  `EMAIL` varchar(30) NOT NULL,
+  `CONTRASENIA` varchar(30) NOT NULL,
+  `TELEFONO` int(9) NOT NULL,
+  `NOMBRE` varchar(20) NOT NULL,
+  `APELLIDOS` varchar(40) NOT NULL,
+  `FECHA_NACIMIENTO` date NOT NULL,
+  `PAIS` varchar(20) NOT NULL,
+  `CODIGO_POSTAL` int(5) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -135,10 +135,11 @@ CREATE TABLE `VIAJE` (
   `ID_VIAJE` int(11) NOT NULL,
   `ORIGEN` int(11) NOT NULL,
   `DESTINO` int(11) NOT NULL,
-  `HORA` time NOT NULL,
+  `HORA` time(4) NOT NULL,
   `FECHA` date NOT NULL,
-  `PRECIO` float(10,2) NOT NULL,
-  `MATRICULA_TREN` varchar(20) NOT NULL
+  `PRECIO` decimal(10,0) NOT NULL,
+  `MATRICULA_TREN` varchar(7) NOT NULL,
+  `RETRASO` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -155,7 +156,8 @@ ALTER TABLE `ADMINISTRADOR`
 -- Indices de la tabla `BILLETE`
 --
 ALTER TABLE `BILLETE`
-  ADD PRIMARY KEY (`ID_BILLETE`);
+  ADD PRIMARY KEY (`ID_BILLETE`,`ID_RESERVA`),
+  ADD KEY `ID_RESERVA` (`ID_RESERVA`);
 
 --
 -- Indices de la tabla `ESTACIONES`
@@ -192,6 +194,16 @@ ALTER TABLE `USUARIO`
 --
 ALTER TABLE `VIAJE`
   ADD PRIMARY KEY (`ID_VIAJE`);
+
+--
+-- Restricciones para tablas volcadas
+--
+
+--
+-- Filtros para la tabla `BILLETE`
+--
+ALTER TABLE `BILLETE`
+  ADD CONSTRAINT `BILLETE_ibfk_1` FOREIGN KEY (`ID_RESERVA`) REFERENCES `RESERVAS` (`ID_RESERVA`);
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
