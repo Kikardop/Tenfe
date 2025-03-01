@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: localhost:3306
--- Tiempo de generación: 27-02-2025 a las 13:58:59
+-- Tiempo de generación: 01-03-2025 a las 15:46:51
 -- Versión del servidor: 10.6.18-MariaDB-0ubuntu0.22.04.1
 -- Versión de PHP: 8.1.2-1ubuntu2.20
 
@@ -117,7 +117,7 @@ CREATE TABLE `USUARIO` (
   `ID_USUARIO` int(11) NOT NULL,
   `EMAIL` varchar(100) NOT NULL,
   `CONTRASEÑA` varchar(255) NOT NULL,
-  `TELEFONO` int(11) NOT NULL,
+  `TELEFONO` varchar(20) NOT NULL,
   `NOMBRE` varchar(50) NOT NULL,
   `APELLIDOS` varchar(100) NOT NULL,
   `FECHA_NACIMINETO` date NOT NULL,
@@ -135,7 +135,7 @@ CREATE TABLE `VIAJE` (
   `ID_VIAJE` int(11) NOT NULL,
   `ORIGEN` int(11) NOT NULL,
   `DESTINO` int(11) NOT NULL,
-  `HORA` time NOT NULL,
+  `HORA` varchar(5) NOT NULL,
   `FECHA` date NOT NULL,
   `PRECIO` float(10,2) NOT NULL,
   `MATRICULA_TREN` varchar(20) NOT NULL,
@@ -200,7 +200,8 @@ ALTER TABLE `USUARIO`
 ALTER TABLE `VIAJE`
   ADD PRIMARY KEY (`ID_VIAJE`,`ORIGEN`,`DESTINO`),
   ADD KEY `DESTINO` (`DESTINO`),
-  ADD KEY `MATRICULA_TREN` (`MATRICULA_TREN`);
+  ADD KEY `MATRICULA_TREN` (`MATRICULA_TREN`),
+  ADD KEY `VIAJE_ibfk_1` (`ORIGEN`);
 
 --
 -- Restricciones para tablas volcadas
