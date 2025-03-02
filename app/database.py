@@ -2,6 +2,9 @@ from sqlalchemy import create_engine, ForeignKey, Date, Enum as SQLEnum
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 from sqlalchemy import Column, Integer, String, Float
+from fastapi import FastAPI
+
+
 
 
 # Database configuration
@@ -19,6 +22,13 @@ def get_db():
     finally:
         db.close()
 
+# FastAPI
+
+app = FastAPI(docs_url="/docs")
+
+@app.get("/")
+def read_root():
+    return {"message": "¡Hola, Mundo!"}
 
 # SQLAlchemy Models
 
@@ -65,8 +75,8 @@ class Estaciones(Base):
     CODIGO_POSTAL = Column(String(10), nullable=False)
 
     # Relationships
-    viajes_origen = relationship("Viaje",foreing_keys="[Viaje.ORIGEN]", back_populates="origen_rel")
-    viajes_destino = relationship("Viaje",foreing_keys="[Viaje.DESTINO]", back_populates="destino_rel")
+    viajes_origen = relationship("Viaje",foreign_keys="[Viaje.ORIGEN]", back_populates="origen_rel")
+    viajes_destino = relationship("Viaje",foreign_keys="[Viaje.DESTINO]", back_populates="destino_rel")
 
 
 class Viaje(Base):
@@ -82,10 +92,10 @@ class Viaje(Base):
     RETRASO = Column(Integer, nullable=False)
 
     # Relationships
-    origen_rel = relationship("Estaciones",foreing_keys=[ORIGEN], back_populates="viajes_origen")
-    destino_rel = relationship("Estaciones",foreing_keys=[DESTINO], back_populates="viajes_destino")
+    origen_rel = relationship("Estaciones",foreign_keys=[ORIGEN], back_populates="viajes_origen")
+    destino_rel = relationship("Estaciones",foreign_keys=[DESTINO], back_populates="viajes_destino")
     tren = relationship("Tren", back_populates="viajes")
-    reservas = relationship("Reservas", backpopulates="viaje")
+    reservas = relationship("Reservas", back_populates="viaje")
 
 class Tren(Base):
     __tablename__ = "TREN"
