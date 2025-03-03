@@ -18,9 +18,19 @@ from fastapiFolder.database import *
 # Pydantic Models
 
 class UsuarioBase(BaseModel): #Esto es lo que se espera por defecto(EmailStr comprueba que el email tiene formato de email)
-    EMAIL: EmailStr
+    #EMAIL: EmailStr
+    #NOMBRE: str
+    #APELLIDOS: str
+
+#Como todos los atributos son not null se esperarían por defecto todos no??
+    EMAIL: EmailStr  
     NOMBRE: str
     APELLIDOS: str
+    DNI: str
+    TELEFONO: str
+    FECHA_NACIMIENTO: date
+    PAIS: str
+    CODIGO_POSTAL: str
 
 class UsuarioCreate(UsuarioBase): #Esto es para contraseñas
     CONTRASEÑA: str 
@@ -88,21 +98,42 @@ def read_root():
 #CRUD para Usuarios
 @app.post("/usuarios/", response_model=UsuarioResponse)
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
+    db_user_email = db.query(Usuario).filter(Usuario.email == user.email).first()
+    if db_user_email:
+            raise HTTPException(status_code=400, detail="El email ya está registrado.")
+
+    db_user_dni = db.query(Usuario).filter(Usuario.DNI == user.DNI).first()
+    if db_user_dni:
+        raise HTTPException(status_code=400, detail="El DNI ya está registrado.")
+    
     hashed_password = pwd_context.hash(user.CONTRASEÑA)
     db_user = Usuario(
+        DNI=user.DNI,
         EMAIL=user.EMAIL,
         CONTRASEÑA=hashed_password,
+        TELEFONO=user.TELEFONO,
         NOMBRE=user.NOMBRE,
-        APELLIDOS=user.APELLIDOS
+        APELLIDOS=user.APELLIDOS,
+        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
+        PAIS=user.PAIS,
+        CODIGO_POSTAL=user.CODIGO_POSTAL
     )
-    db.add(db_user)
-    db.commit()
-    db.refresh(db_user)
-    return db_user
+    try:
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
-@app.get("/usuarios/", response_model=List[UsuarioResponse])
-async def get_usuarios(db: Session = Depends(get_db)):
-    return db.query(Usuario).all()
+@app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
+async def get_usuario(user_id: int, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user.ID_USUARIO).first()
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")
+     
+    return db_user
 
 
 #CRUD para Administradores
