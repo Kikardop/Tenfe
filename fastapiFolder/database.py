@@ -23,10 +23,6 @@ def get_db():
         db.close()
 
 
-
-
-
-
 # SQLAlchemy Models
 
 class Usuario(Base):
