@@ -22,13 +22,10 @@ def get_db():
     finally:
         db.close()
 
-# FastAPI
 
-app = FastAPI(docs_url="/docs")
 
-@app.get("/")
-def read_root():
-    return {"message": "¡Hola, Mundo!"}
+
+
 
 # SQLAlchemy Models
 
