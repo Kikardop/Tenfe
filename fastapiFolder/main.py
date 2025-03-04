@@ -41,9 +41,14 @@ class UsuarioResponse(UsuarioBase): #Esto es lo que se devuelve
     ID_USUARIO: int
     
 class AdministradorBase(BaseModel):
-    EMAIL: EmailStr
+    EMAIL: EmailStr  
     NOMBRE: str
     APELLIDOS: str
+    DNI: str
+    TELEFONO: str
+    FECHA_NACIMIENTO: date
+    PAIS: str
+    CODIGO_POSTAL: str
     class Config:
         from_attributes = True
 
@@ -157,14 +162,27 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
 
 
 #CRUD para Administradores
+
+#Crear Administrador
 @app.post("/administradores/", response_model=AdministradorResponse)
 async def create_administrador(admin: AdministradorCreate, db: Session = Depends(get_db)):
+    
+    admin_mail= db.query(Administrador).filter(Administrador.EMAIL==admin.EMAIL).first
+    if(admin_mail):
+        raise HTTPException(status_code=400, detail="El email ya está registrado.")
+    dni_admin= db.query(Administrador).filter(Administrador.DNI==admin.DNI).first
+
     hashed_password = pwd_context.hash(admin.CONTRASEÑA)
     db_admin = Administrador(
+        DNI=admin.DNI,
         EMAIL=admin.EMAIL,
         CONTRASEÑA=hashed_password,
+        TELEFONO=admin.TELEFONO,
         NOMBRE=admin.NOMBRE,
-        APELLIDOS=admin.APELLIDOS
+        APELLIDOS=admin.APELLIDOS,
+        FECHA_NACIMIENTO=admin.FECHA_NACIMIENTO,
+        PAIS=admin.PAIS,
+        CODIGO_POSTAL=admin.CODIGO_POSTAL
     )
     db.add(db_admin)
     db.commit()
@@ -174,6 +192,8 @@ async def create_administrador(admin: AdministradorCreate, db: Session = Depends
 @app.get("/administradores/", response_model=List[AdministradorResponse])
 async def get_administradores(db: Session = Depends(get_db)):
     return db.query(Administrador).all()
+
+#Crear Administradores
 
 #CRUD para Estaciones
 @app.post("/estaciones/", response_model=EstacionResponse)
@@ -238,7 +258,7 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
 
 
 #RESERVAR VIAJES
-@router.post("/reservas/", response_model=ReservaResponse)
+@app.post("/reservas/", response_model=ReservaResponse)
 async def create_reserva(reserva: ReservaCreate, db: Session = Depends(get_db)):
 
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == reserva.ID_VIAJE).first()
@@ -249,7 +269,7 @@ async def create_reserva(reserva: ReservaCreate, db: Session = Depends(get_db)):
     if not db_user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
 
-    db_reserva = Reserva(
+    db_reserva = Reservas(
         ID_VIAJE=reserva.ID_VIAJE,
         ID_USUARIO=reserva.ID_USUARIO
     )
@@ -262,12 +282,29 @@ async def create_reserva(reserva: ReservaCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail=str(e))
 
     return db_reserva
+#Eliminar Viajes
+@app.delete("viajes/{trip_id}")
+async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
+    db_viaje= db.query(Viaje).filter(Viaje.ID_VIAJE==trip_id).first
+    if not db_viaje:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+    
+    try:
+        db.delete(db_viaje)
+        db.commit()
+        return {"message": f"Viaje con ID {trip_id} eliminado correctamente"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+
 
 #MODIFICAR HORA RESERVAS - Realmente modificar el id_viaje por un nuevo
-@router.put("/reservas/{id_reserva}", response_model=ReservaResponse)
+@app.put("/reservas/{id_reserva}", response_model=ReservaResponse)
 async def update_reserva(id_reserva: int, new_id_viaje: int, db: Session = Depends(get_db)):
 
-    db_reserva = db.query(Reserva).filter(Reserva.ID_RESERVA == id_reserva).first()
+    db_reserva = db.query(Reservas).filter(Reservas.ID_RESERVA == id_reserva).first()
     if not db_reserva:
         raise HTTPException(status_code=404, detail="Reserva no encontrada")
 
