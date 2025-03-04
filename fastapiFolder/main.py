@@ -13,7 +13,7 @@ from fastapiFolder.database import *
 #Para probar poner: uvicorn fastapiFolder.main:app --reload
 #fastapiFolder.main es la ruta en el proyecto de este archivo main.py y app es el inicializador de fastapi que está mas abajo
 
-
+#los numeros de las excepciones me los he inventado un poco, no se si asi funcionan o si dan problema
 
 # Pydantic Models
 
@@ -31,6 +31,8 @@ class UsuarioBase(BaseModel): #Esto es lo que se espera por defecto(EmailStr com
     FECHA_NACIMIENTO: date
     PAIS: str
     CODIGO_POSTAL: str
+    class Config:
+        from_attributes = True
 
 class UsuarioCreate(UsuarioBase): #Esto es para contraseñas
     CONTRASEÑA: str 
@@ -85,6 +87,21 @@ class Config:
     from_attributes = True
 
 
+class ReservaBase(BaseModel):
+    ID_VIAJE: int
+    ID_USUARIO:int
+    ID_RESERVA: int
+    class Config:
+        from_attributes = True
+
+class ReservaCreate(ReservaBase):
+    ID_VIAJE: int
+    ID_USUARIO:int
+
+class ReservaResponse(ReservaBase):
+    ID_RESERVA: int
+
+
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -96,9 +113,11 @@ def read_root():
     return {"message": "¡Hola, Mundo!"} #Primera seccion que sale en fastapi para probar simplemente
 
 #CRUD para Usuarios
+
+#REGISTRAR USUARIOS
 @app.post("/usuarios/", response_model=UsuarioResponse)
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
-    db_user_email = db.query(Usuario).filter(Usuario.email == user.email).first()
+    db_user_email = db.query(Usuario).filter(Usuario.EMAIL == user.EMAIL).first()
     if db_user_email:
             raise HTTPException(status_code=400, detail="El email ya está registrado.")
 
@@ -127,9 +146,10 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
 
+#INICIAR SESION
 @app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
-    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user.ID_USUARIO).first()
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id.ID_USUARIO).first()
     if not db_user:
         raise HTTPException(status_code=401, detail="Usuario no encontrado")
      
@@ -169,18 +189,107 @@ async def get_estaciones(db: Session = Depends(get_db)):
     return db.query(Estaciones).all()
 
 #CRUD para Viajes
+
+#AÑADIR VIAJES
 @app.post("/viajes/", response_model=ViajeResponse)
-async def create_viaje(viaje: ViajeCreate, db: Session = Depends(get_db)):
-    db_viaje = Viaje(**viaje.dict())
-    db.add(db_viaje)
-    db.commit()
-    db.refresh(db_viaje)
-    return db_viaje
+async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
 
-@app.get("/viajes/", response_model=List[ViajeResponse])
-async def get_viajes(db: Session = Depends(get_db)):
-    return db.query(Viaje).all()
+    db_trip_origen = db.query(Viaje).filter(Viaje.ORIGEN == trip.ORIGEN).first()
+    if not db_trip_origen:
+        raise HTTPException(status_code=402, detail="La ciudad de origen no existe.")
+
+    db_trip_destino = db.query(Viaje).filter(Viaje.DESTINO == trip.DESTINO).first()
+    if not db_trip_destino:
+        raise HTTPException(status_code=402, detail="La ciudad de destino no existe.")
+    
+    db_trip_matricula = db.query(Viaje).filter(Viaje.MATRICULA_TREN == trip.MATRICULA_TREN).first()
+    if not db_trip_matricula:
+        raise HTTPException(status_code=402, detail="La matricula insertada no se encuentra en la base de datos")
+
+    if trip.PRECIO <= 0:
+        raise HTTPException(status_code=400, detail="El precio debe ser un valor positivo.")
+
+    db_viaje = Viaje(
+        ORIGEN=trip.ORIGEN,
+        DESTINO=trip.DESTINO,
+        HORA=trip.HORA,
+        FECHA=trip.FECHA,
+        PRECIO=trip.PRECIO,
+        MATRICULA_TREN=trip.MATRICULA_TREN,
+        RETRASO=trip.RETRASO
+    )
+    try:
+        db.add(db_viaje)
+        db.commit()
+        db.refresh(db_viaje)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=402, detail=str(e))
 
 
+#BUSCAR VIAJES
+@app.get("/viajes/{trip_id}", response_model=List[ViajeResponse])
+async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
+    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id.ID_VIAJE).first()
+    if not db_trip:
+        raise HTTPException(status_code=401, detail="Viaje no encontrado")
+     
+    return db_trip
 
 
+#RESERVAR VIAJES
+@router.post("/reservas/", response_model=ReservaResponse)
+async def create_reserva(reserva: ReservaCreate, db: Session = Depends(get_db)):
+
+    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == reserva.ID_VIAJE).first()
+    if not db_trip:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == reserva.ID_USUARIO).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    db_reserva = Reserva(
+        ID_VIAJE=reserva.ID_VIAJE,
+        ID_USUARIO=reserva.ID_USUARIO
+    )
+    try:
+        db.add(db_reserva)
+        db.commit()
+        db.refresh(db_reserva)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=str(e))
+
+    return db_reserva
+
+#MODIFICAR HORA RESERVAS - Realmente modificar el id_viaje por un nuevo
+@router.put("/reservas/{id_reserva}", response_model=ReservaResponse)
+async def update_reserva(id_reserva: int, new_id_viaje: int, db: Session = Depends(get_db)):
+
+    db_reserva = db.query(Reserva).filter(Reserva.ID_RESERVA == id_reserva).first()
+    if not db_reserva:
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+
+    db_viaje_actual = db.query(Viaje).filter(Viaje.ID_VIAJE == db_reserva.ID_VIAJE).first()
+    if not db_viaje_actual:
+        raise HTTPException(status_code=404, detail="El viaje actual no existe.")
+
+    db_viaje_nuevo = db.query(Viaje).filter(Viaje.ID_VIAJE == new_id_viaje).first()
+    if not db_viaje_nuevo:
+        raise HTTPException(status_code=404, detail="El nuevo viaje no existe.")
+    
+    #Obtenemos viaje actual y el nuevo para comprobar si son del mismo día ya que esa era la condición para poder modificar reservas
+    if db_viaje_actual.FECHA != db_viaje_nuevo.FECHA:
+        raise HTTPException(status_code=400,detail="Solo puedes cambiar a un viaje con la misma fecha ({db_viaje_actual.FECHA}).")
+
+    db_reserva.ID_VIAJE = new_id_viaje
+
+    try:
+        db.commit()
+        db.refresh(db_reserva)
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return db_reserva
