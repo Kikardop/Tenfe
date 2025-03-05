@@ -159,6 +159,48 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Usuario no encontrado")
      
     return db_user
+    
+#Editar perfil de usuario
+@app.put("/usuarios/{user_id}", response_model=UsuarioResponse)
+async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    db_user.DNI = user.DNI
+    db_user.EMAIL = user.EMAIL
+    db_user.CONTRASEÑA = pwd_context.hash(user.CONTRASEÑA)
+    db_user.TELEFONO = user.TELEFONO
+    db_user.NOMBRE = user.NOMBRE
+    db_user.APELLIDOS = user.APELLIDOS
+    db_user.FECHA_NACIMIENTO = user.FECHA_NACIMIENTO
+    db_user.PAIS = user.PAIS
+    db_user.CODIGO_POSTAL = user.CODIGO_POSTAL
+
+    try:
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+        
+#Eliminar perfil de usuario
+@app.delete("/usuarios/{user_id}")
+async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    try:
+        db.delete(db_user)
+        db.commit()
+        return {"message": f"Usuario con ID {user_id} eliminado correctamente"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
 
 
 #CRUD para Administradores
@@ -296,6 +338,42 @@ async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
+        
+#Modificar viaje
+@app.put("/viajes/{trip_id}", response_model=ViajeResponse)
+async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(get_db)):
+    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
+    if not db_trip:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+
+    db_trip.ORIGEN = trip.ORIGEN
+    db_trip.DESTINO = trip.DESTINO
+    db_trip.HORA = trip.HORA
+    db_trip.FECHA = trip.FECHA
+    db_trip.PRECIO = trip.PRECIO
+    db_trip.MATRICULA_TREN = trip.MATRICULA_TREN
+    db_trip.RETRASO = trip.RETRASO
+
+    try:
+        db.commit()
+        db.refresh(db_trip)
+        return db_trip
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+        
+        
+#Consultar historial de viajes de un usuario
+@app.get("/usuarios/{user_id}/historial_viajes", response_model=List[Historial_Viajes])
+async def get_historial_viajes(user_id: int, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    historial = db.query(Historial_Viajes).filter(Historial_Viajes.ID_USUARIO == user_id).all()
+    return historial
+
+
 
 
 
@@ -330,3 +408,37 @@ async def update_reserva(id_reserva: int, new_id_viaje: int, db: Session = Depen
         raise HTTPException(status_code=400, detail=str(e))
 
     return db_reserva
+    
+#Cancelar reserva
+@app.delete("/reservas/{reserva_id}")
+async def cancelar_reserva(reserva_id: int, db: Session = Depends(get_db)):
+    db_reserva = db.query(Reservas).filter(Reservas.ID_RESERVA == reserva_id).first()
+    if not db_reserva:
+        raise HTTPException(status_code=404, detail="Reserva no encontrada")
+    
+    try:
+        db.delete(db_reserva)
+        db.commit()
+        return {"message": f"Reserva con ID {reserva_id} cancelada correctamente"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+        
+
+#Avisar de retrasos
+@app.put("/viajes/{trip_id}/retraso", response_model=ViajeResponse)
+async def avisar_retraso(trip_id: int, retraso: int, db: Session = Depends(get_db)):
+    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
+    if not db_trip:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+
+    db_trip.RETRASO = retraso  # Actualizamos el retraso
+    try:
+        db.commit()
+        db.refresh(db_trip)
+        return db_trip
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
