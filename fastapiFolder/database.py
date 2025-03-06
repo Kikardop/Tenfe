@@ -106,6 +106,7 @@ class Reservas(Base):
     ID_RESERVA = Column(Integer, primary_key=True, autoincrement=True)
     ID_USUARIO = Column(Integer,ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
     ID_VIAJE = Column(Integer, ForeignKey("VIAJE.ID_VIAJE"),nullable=False)
+    ESTADO = Column(String(50), nullable=False) #CAMBIO - estaba en historial, pero ahí no tiene sentido porque el estado era si la reserva habia pasado ya o no
 
     # Relationships
     usuario = relationship("Usuario", back_populates="reservas")
@@ -128,14 +129,13 @@ class Billete(Base):
     reserva = relationship("Reservas", back_populates="billetes")
 
 
-class Historial_Viajes(Base):
+class Historial(Base):
     __tablename__ = "HISTORIAL_VIAJES"
 
     ID_HISTORIAL = Column(Integer, primary_key=True, autoincrement=True)
     ID_USUARIO = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
     ID_RESERVA = Column(Integer, ForeignKey("RESERVAS.ID_RESERVA"), nullable=False)
-    FECHA = Column(Date, nullable=False)
-    ESTADO = Column(String(50), nullable=False)
+    #FECHA = Column(Date, nullable=False) - NO TIENE SENTIDO GUARDAR LA FECHA DE CREACION DEL HISTORIAL (?)
 
      # Relationships
     usuario = relationship("Usuario", back_populates="historial_viajes")

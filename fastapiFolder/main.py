@@ -6,7 +6,7 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr
 from datetime import date
 from sqlalchemy.orm import Session
-from fastapiFolder.database import *
+from database import *
 
 
 
@@ -96,6 +96,7 @@ class ReservaBase(BaseModel):
     ID_VIAJE: int
     ID_USUARIO:int
     ID_RESERVA: int
+    ESTADO: str
     class Config:
         from_attributes = True
 
@@ -105,6 +106,18 @@ class ReservaCreate(ReservaBase):
 
 class ReservaResponse(ReservaBase):
     ID_RESERVA: int
+
+class HistorialBase(BaseModel):
+    ID_USUARIO: int
+    ID_RESERVA: int
+    class Config:
+        from_attributes = True
+
+class HistorialCreate(HistorialBase):
+    pass
+
+class HistorialResponde(HistorialBase):
+    ID_HISTORIAL: int
 
 
 # Password hashing
@@ -117,9 +130,9 @@ app = FastAPI(docs_url="/doc")
 def read_root():
     return {"message": "¡Hola, Mundo!"} #Primera seccion que sale en fastapi para probar simplemente
 
-#CRUD para Usuarios
+#CRUD USUARIOS -------------------------------------------------------------------------------------------------------------------------------
 
-#REGISTRAR USUARIOS
+#Registro de usuarios
 @app.post("/usuarios/", response_model=UsuarioResponse)
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
     db_user_email = db.query(Usuario).filter(Usuario.EMAIL == user.EMAIL).first()
@@ -143,6 +156,15 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         CODIGO_POSTAL=user.CODIGO_POSTAL
     )
     try:
+
+        db_historial = Historial(
+            ID_USUARIO=db_user.ID_USUARIO,  
+            ID_RESERVA=None,  
+        )
+        db.add(db_historial)
+        db.commit()
+        db.refresh(db_historial)
+
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
@@ -150,8 +172,10 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
+    
 
-#INICIAR SESION
+
+#Inicio de sesión
 @app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id.ID_USUARIO).first()
@@ -193,6 +217,10 @@ async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
     try:
+        db_historial = db.query(Historial).filter(Historial.ID_USUARIO == user_id).all()
+        for historial in db_historial:
+            db.delete(historial)
+
         db.delete(db_user)
         db.commit()
         return {"message": f"Usuario con ID {user_id} eliminado correctamente"}
@@ -203,7 +231,8 @@ async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
 
 
 
-#CRUD para Administradores
+
+#CRUD ADMINISTRADORES -------------------------------------------------------------------------------------------------------------------------------
 
 #Crear Administrador
 @app.post("/administradores/", response_model=AdministradorResponse)
@@ -231,13 +260,16 @@ async def create_administrador(admin: AdministradorCreate, db: Session = Depends
     db.refresh(db_admin)
     return db_admin
 
+#Inicio sesion (Admin)
 @app.get("/administradores/", response_model=List[AdministradorResponse])
 async def get_administradores(db: Session = Depends(get_db)):
     return db.query(Administrador).all()
 
-#Crear Administradores
 
-#CRUD para Estaciones
+
+
+#CRUD ESTACIONES -------------------------------------------------------------------------------------------------------------------------------
+
 @app.post("/estaciones/", response_model=EstacionResponse)
 async def create_estacion(estacion: EstacionCreate, db: Session = Depends(get_db)):
     db_estacion = Estaciones(**estacion.dict())
@@ -250,9 +282,10 @@ async def create_estacion(estacion: EstacionCreate, db: Session = Depends(get_db
 async def get_estaciones(db: Session = Depends(get_db)):
     return db.query(Estaciones).all()
 
-#CRUD para Viajes
 
-#AÑADIR VIAJES
+#CRUD VIAJES -------------------------------------------------------------------------------------------------------------------------------
+
+#Añadir viajes
 @app.post("/viajes/", response_model=ViajeResponse)
 async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
 
@@ -289,7 +322,7 @@ async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=402, detail=str(e))
 
 
-#BUSCAR VIAJES
+#Buscar viajes
 @app.get("/viajes/{trip_id}", response_model=List[ViajeResponse])
 async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id.ID_VIAJE).first()
@@ -299,31 +332,6 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
     return db_trip
 
 
-#RESERVAR VIAJES
-@app.post("/reservas/", response_model=ReservaResponse)
-async def create_reserva(reserva: ReservaCreate, db: Session = Depends(get_db)):
-
-    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == reserva.ID_VIAJE).first()
-    if not db_trip:
-        raise HTTPException(status_code=404, detail="Viaje no encontrado")
-
-    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == reserva.ID_USUARIO).first()
-    if not db_user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-
-    db_reserva = Reservas(
-        ID_VIAJE=reserva.ID_VIAJE,
-        ID_USUARIO=reserva.ID_USUARIO
-    )
-    try:
-        db.add(db_reserva)
-        db.commit()
-        db.refresh(db_reserva)
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(status_code=404, detail=str(e))
-
-    return db_reserva
 #Eliminar Viajes
 @app.delete("viajes/{trip_id}")
 async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
@@ -362,21 +370,127 @@ async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(ge
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
         
-        
-#Consultar historial de viajes de un usuario
-@app.get("/usuarios/{user_id}/historial_viajes", response_model=List[Historial_Viajes])
-async def get_historial_viajes(user_id: int, db: Session = Depends(get_db)):
-    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
-    if not db_user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-    
-    historial = db.query(Historial_Viajes).filter(Historial_Viajes.ID_USUARIO == user_id).all()
+#Avisar de retrasos
+@app.put("/viajes/{trip_id}/retraso", response_model=ViajeResponse)
+async def avisar_retraso(trip_id: int, retraso: int, db: Session = Depends(get_db)):
+    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
+    if not db_trip:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+
+    db_trip.RETRASO = retraso  # Actualizamos el retraso
+    try:
+        db.commit()
+        db.refresh(db_trip)
+        return db_trip
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+#CRUD HISTORIAL -------------------------------------------------------------------------------------------------------------------------------
+
+#Crear historial - se llama en create_user
+@app.post("/historiales/", response_model=HistorialResponde)
+async def create_historial(historial: HistorialCreate, db: Session = Depends(get_db)):
+    db_historial = Historial(
+        ID_USUARIO=historial.ID_USUARIO,
+        ID_RESERVA=historial.ID_RESERVA,
+    )
+    try:
+        db.add(db_historial)
+        db.commit()
+        db.refresh(db_historial)
+        return db_historial
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+#Obtener historial
+@app.get("/historiales/{user_id}", response_model=List[HistorialResponde])
+async def get_historial(user_id: int, db: Session = Depends(get_db)):
+    historial = db.query(Historial).filter(Historial.ID_USUARIO == user_id).all()
+    if not historial:
+        raise HTTPException(status_code=404, detail="No hay historial para este usuario")
     return historial
 
 
+# Añadir reserva al historial - se llama en create_reserva
+@app.post("/historiales/{user_id}/reservas/", response_model=HistorialResponde)
+async def add_reserva(user_id: int, historial: HistorialCreate, db: Session = Depends(get_db)):
+    db_historial = Historial(
+        ID_USUARIO=user_id,
+        ID_RESERVA=historial.ID_RESERVA,
+    )
+    try:
+        db.add(db_historial)
+        db.commit()
+        db.refresh(db_historial)
+        return db_historial
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+#Eliminar historial - se llama en delete_user
+@app.delete("/historiales/{user_id}")
+async def delete_historial(user_id: int, db: Session = Depends(get_db)):
+    historial = db.query(Historial).filter(Historial.ID_USUARIO == user_id).all()
+    if not historial:
+        raise HTTPException(status_code=404, detail="No hay historial para este usuario")
+    
+    try:
+        for record in historial:
+            db.delete(record)
+        db.commit()
+        return {"message": f"Historial del usuario {user_id} eliminado correctamente"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
 
 
+#CRUD RESERVAS -------------------------------------------------------------------------------------------------------------------------------
 
+#Reservar viajes
+@app.post("/reservas/", response_model=ReservaResponse)
+async def create_reserva(reserva: ReservaCreate, historial: HistorialResponde, db: Session = Depends(get_db)):
+
+    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == reserva.ID_VIAJE).first()
+    if not db_trip:
+        raise HTTPException(status_code=404, detail="Viaje no encontrado")
+
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == reserva.ID_USUARIO).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    db_historial = db.query(Historial).filter(Historial.ID_USUARIO == historial.ID_USUARIO).first()
+    if not db_historial:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    db_reserva = Reservas(
+        ID_VIAJE=reserva.ID_VIAJE,
+        ID_USUARIO=reserva.ID_USUARIO
+    )
+
+    try:
+    
+        db.add(db_reserva)
+        db.commit()
+        db.refresh(db_reserva)
+
+        db_historial = Historial(
+            ID_HISTORIAL=db_historial.ID_HISTORIAL,
+            ID_USUARIO=reserva.ID_USUARIO,
+            ID_RESERVA=db_reserva.ID_RESERVA,
+        )
+        
+        db.add(db_historial)
+        db.commit()
+        db.refresh(db_historial)
+
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=404, detail=str(e))
+
+    return db_reserva
 
 #MODIFICAR HORA RESERVAS - Realmente modificar el id_viaje por un nuevo
 @app.put("/reservas/{id_reserva}", response_model=ReservaResponse)
@@ -425,20 +539,5 @@ async def cancelar_reserva(reserva_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
         
 
-#Avisar de retrasos
-@app.put("/viajes/{trip_id}/retraso", response_model=ViajeResponse)
-async def avisar_retraso(trip_id: int, retraso: int, db: Session = Depends(get_db)):
-    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
-    if not db_trip:
-        raise HTTPException(status_code=404, detail="Viaje no encontrado")
-
-    db_trip.RETRASO = retraso  # Actualizamos el retraso
-    try:
-        db.commit()
-        db.refresh(db_trip)
-        return db_trip
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
 
 
