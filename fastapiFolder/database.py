@@ -35,13 +35,13 @@ class Usuario(Base):
     TELEFONO = Column(String(20), nullable=False)
     NOMBRE = Column(String(50), nullable=False)
     APELLIDOS = Column(String(100), nullable=False)
-    FECHA_NACIMIENTO = Column(Date, nullable=False)
-    PAIS = Column(String(50), nullable=False)
-    CODIGO_POSTAL = Column(String(10), nullable=False)
+    FECHA_NACIMIENTO = Column(Date, nullable=True)
+    PAIS = Column(String(50), nullable=True)
+    CODIGO_POSTAL = Column(String(10), nullable=True)
 
     # Relationships
-    reservas = relationship("Reservas", back_populates="usuario")
-    historial_viajes = relationship("Historial_Viajes", back_populates="usuario")
+    billete = relationship("Billete", back_populates="usuario")
+    historial = relationship("Historial", back_populates="usuario")
 
 class Administrador(Base):
     __tablename__ = "ADMINISTRADOR"
@@ -53,14 +53,14 @@ class Administrador(Base):
     TELEFONO = Column(String(20), nullable=False)
     NOMBRE = Column(String(50), nullable=False)
     APELLIDOS = Column(String(100), nullable=False)
-    FECHA_NACIMIENTO = Column(Date, nullable=False)
-    PAIS = Column(String(50), nullable=False)
-    CODIGO_POSTAL = Column(String(10), nullable=False)
+    FECHA_NACIMIENTO = Column(Date, nullable=True)
+    PAIS = Column(String(50), nullable=True)
+    CODIGO_POSTAL = Column(String(10), nullable=True)
 
     
 
-class Estaciones(Base):
-    __tablename__ = "ESTACIONES"
+class Estacion(Base):
+    __tablename__ = "ESTACION"
 
     ID_ESTACION = Column(Integer, primary_key=True, autoincrement=True)
     NOMBRE = Column(String(50), nullable=False)
@@ -68,16 +68,16 @@ class Estaciones(Base):
     CODIGO_POSTAL = Column(String(10), nullable=False)
 
     # Relationships
-    viajes_origen = relationship("Viaje",foreign_keys="[Viaje.ORIGEN]", back_populates="origen_rel")
-    viajes_destino = relationship("Viaje",foreign_keys="[Viaje.DESTINO]", back_populates="destino_rel")
+    origen = relationship("Viaje",foreign_keys="[Viaje.ORIGEN]", back_populates="origen")
+    destino = relationship("Viaje",foreign_keys="[Viaje.DESTINO]", back_populates="destino")
 
 
 class Viaje(Base):
     __tablename__ = "VIAJE"
 
     ID_VIAJE = Column(Integer, primary_key=True, autoincrement=True)
-    ORIGEN = Column(Integer,ForeignKey("ESTACIONES.ID_ESTACION"), nullable=False)
-    DESTINO = Column(Integer,ForeignKey("ESTACIONES.ID_ESTACION"), nullable=False)
+    ORIGEN = Column(Integer,ForeignKey("ESTACION.ID_ESTACION"), nullable=False)
+    DESTINO = Column(Integer,ForeignKey("ESTACION.ID_ESTACION"), nullable=False)
     HORA = Column(String(5), nullable=False)
     FECHA = Column(Date, nullable=False)
     PRECIO = Column(Float, nullable=False)
@@ -85,58 +85,45 @@ class Viaje(Base):
     RETRASO = Column(Integer, nullable=False)
 
     # Relationships
-    origen_rel = relationship("Estaciones",foreign_keys=[ORIGEN], back_populates="viajes_origen")
-    destino_rel = relationship("Estaciones",foreign_keys=[DESTINO], back_populates="viajes_destino")
-    tren = relationship("Tren", back_populates="viajes")
-    reservas = relationship("Reservas", back_populates="viaje")
+    origen = relationship("Estacion",foreign_keys=[ORIGEN], back_populates="origen")
+    destino = relationship("Estacion",foreign_keys=[DESTINO], back_populates="destino")
+    tren = relationship("Tren", back_populates="viaje")
+    billete = relationship("Billete", back_populates="viaje")
 
 class Tren(Base):
     __tablename__ = "TREN"
 
     MATRICULA = Column(String(20), primary_key=True)
-    VAGONES = Column(Integer, nullable=False)
-    ASIENTOS = Column(Integer, nullable=False)
+    VAGON = Column(Integer, nullable=False)
+    ASIENTO = Column(Integer, nullable=False)
 
     # Relationships
-    viajes = relationship("Viaje", back_populates="tren")
-
-class Reservas(Base):
-    __tablename__ = "RESERVAS"
-
-    ID_RESERVA = Column(Integer, primary_key=True, autoincrement=True)
-    ID_USUARIO = Column(Integer,ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
-    ID_VIAJE = Column(Integer, ForeignKey("VIAJE.ID_VIAJE"),nullable=False)
-    ESTADO = Column(String(50), nullable=False) #CAMBIO - estaba en historial, pero ahí no tiene sentido porque el estado era si la reserva habia pasado ya o no
-
-    # Relationships
-    usuario = relationship("Usuario", back_populates="reservas")
-    viaje = relationship("Viaje", back_populates="reservas")
-    billetes = relationship("Billete", back_populates="reserva")
-    historial_viajes = relationship("Historial_Viajes", back_populates="reserva")
+    viaje = relationship("Viaje", back_populates="tren")
 
 
 class Billete(Base):
     __tablename__ = "BILLETE"
 
     ID_BILLETE = Column(Integer, primary_key=True, autoincrement=True)
-    ID_RESERVA = Column(Integer,ForeignKey("RESERVAS.ID_RESERVA"), nullable=False)
-    NOMBRE = Column(String(50), nullable=False)
-    APELLIDOS = Column(String(100), nullable=False)
+    ID_USUARIO = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
+    ID_VIAJE = Column(Integer, ForeignKey("VIAJE.ID_VIAJE"), nullable=False)
     VAGON = Column(Integer, nullable=False)
     ASIENTO = Column(Integer, nullable=False)
 
      # Relationships
-    reserva = relationship("Reservas", back_populates="billetes")
-
+    historial = relationship("Historial", back_populates="billete")
+    usuario = relationship("Usuario", back_populates="billete")
+    viaje = relationship("Viaje", back_populates="billete")
+    historial = relationship("Historial", back_populates="billete")
 
 class Historial(Base):
-    __tablename__ = "HISTORIAL_VIAJES"
+    __tablename__ = "HISTORIAL"
 
     ID_HISTORIAL = Column(Integer, primary_key=True, autoincrement=True)
     ID_USUARIO = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
-    ID_RESERVA = Column(Integer, ForeignKey("RESERVAS.ID_RESERVA"), nullable=False)
+    ID_BILLETE = Column(Integer, ForeignKey("BILLETE.ID_BILLETE"), nullable=False)
     #FECHA = Column(Date, nullable=False) - NO TIENE SENTIDO GUARDAR LA FECHA DE CREACION DEL HISTORIAL (?)
 
      # Relationships
-    usuario = relationship("Usuario", back_populates="historial_viajes")
-    reserva = relationship("Reservas", back_populates="historial_viajes")
+    usuario = relationship("Usuario", back_populates="historial")
+    billete = relationship("Billete", back_populates="historial")

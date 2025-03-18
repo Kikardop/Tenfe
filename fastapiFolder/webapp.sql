@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Servidor: localhost:3306
--- Tiempo de generación: 01-03-2025 a las 15:46:51
+-- Tiempo de generación: 17-03-2025 a las 10:05:21
 -- Versión del servidor: 10.6.18-MariaDB-0ubuntu0.22.04.1
 -- Versión de PHP: 8.1.2-1ubuntu2.20
 
@@ -28,16 +28,16 @@ SET time_zone = "+00:00";
 --
 
 CREATE TABLE `ADMINISTRADOR` (
-  `DNI` varchar(20) NOT NULL,
   `ID_ADMIN` int(11) NOT NULL,
+  `DNI` varchar(20) NOT NULL,
   `EMAIL` varchar(100) NOT NULL,
-  `CONTRASEÑA` varchar(255) NOT NULL,
-  `TELEFONO` varchar(20) NOT NULL,
   `NOMBRE` varchar(50) NOT NULL,
   `APELLIDOS` varchar(100) NOT NULL,
-  `FECHA_NACIMINETO` date NOT NULL,
-  `PAIS` varchar(50) NOT NULL,
-  `CODIGO_POSTAL` varchar(10) NOT NULL
+  `FECHA_NACIMIENTO` date DEFAULT NULL,
+  `PAIS` int(50) DEFAULT NULL,
+  `CODIGO_POSTAL` varchar(10) DEFAULT NULL,
+  `TELEFONO` varchar(20) NOT NULL,
+  `CONTRASEÑA` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -48,11 +48,10 @@ CREATE TABLE `ADMINISTRADOR` (
 
 CREATE TABLE `BILLETE` (
   `ID_BILLETE` int(11) NOT NULL,
-  `ID_RESERVA` int(11) NOT NULL,
-  `NOMBRE` varchar(50) NOT NULL,
-  `APELLIDOS` varchar(100) NOT NULL,
-  `VAGON` int(11) NOT NULL,
-  `ASIENTO` int(11) NOT NULL
+  `ID_VIAJE` int(11) NOT NULL,
+  `ID_USUARIO` int(11) NOT NULL,
+  `ASIENTO` int(3) NOT NULL,
+  `VAGON` int(2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -61,7 +60,7 @@ CREATE TABLE `BILLETE` (
 -- Estructura de tabla para la tabla `ESTACIONES`
 --
 
-CREATE TABLE `ESTACIONES` (
+CREATE TABLE `ESTACION` (
   `ID_ESTACION` int(11) NOT NULL,
   `NOMBRE` varchar(100) NOT NULL,
   `CIUDAD` varchar(50) NOT NULL,
@@ -71,27 +70,14 @@ CREATE TABLE `ESTACIONES` (
 -- --------------------------------------------------------
 
 --
--- Estructura de tabla para la tabla `HISTORIAL_VIAJES`
+-- Estructura de tabla para la tabla `HISTORIAL`
 --
 
-CREATE TABLE `HISTORIAL_VIAJES` (
+CREATE TABLE `HISTORIAL` (
   `ID_HISTORIAL` int(11) NOT NULL,
   `ID_USUARIO` int(11) NOT NULL,
-  `ID_RESERVA` int(11) NOT NULL,
-  `FECHA_REALIZADA` date NOT NULL,
+  `ID_BILLETE` int(11) NOT NULL,
   `ESTADO` varchar(50) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Estructura de tabla para la tabla `RESERVAS`
---
-
-CREATE TABLE `RESERVAS` (
-  `ID_RESERVA` int(11) NOT NULL,
-  `ID_USUARIO` int(11) NOT NULL,
-  `ID_VIAJE` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -102,8 +88,8 @@ CREATE TABLE `RESERVAS` (
 
 CREATE TABLE `TREN` (
   `MATRICULA` varchar(20) NOT NULL,
-  `VAGONES` int(11) NOT NULL,
-  `ASIENTOS` int(11) NOT NULL
+  `VAGON` int(11) NOT NULL,
+  `ASIENTO` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -113,16 +99,16 @@ CREATE TABLE `TREN` (
 --
 
 CREATE TABLE `USUARIO` (
-  `DNI` varchar(20) NOT NULL,
   `ID_USUARIO` int(11) NOT NULL,
+  `DNI` varchar(20) NOT NULL,
   `EMAIL` varchar(100) NOT NULL,
   `CONTRASEÑA` varchar(255) NOT NULL,
   `TELEFONO` varchar(20) NOT NULL,
   `NOMBRE` varchar(50) NOT NULL,
   `APELLIDOS` varchar(100) NOT NULL,
-  `FECHA_NACIMINETO` date NOT NULL,
-  `PAIS` varchar(50) NOT NULL,
-  `CODIGO_POSTAL` varchar(10) NOT NULL
+  `FECHA_NACIMINETO` date DEFAULT NULL,
+  `PAIS` varchar(50) DEFAULT NULL,
+  `CODIGO_POSTAL` varchar(10) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -135,10 +121,10 @@ CREATE TABLE `VIAJE` (
   `ID_VIAJE` int(11) NOT NULL,
   `ORIGEN` int(11) NOT NULL,
   `DESTINO` int(11) NOT NULL,
-  `HORA` varchar(5) NOT NULL,
-  `FECHA` date NOT NULL,
-  `PRECIO` float(10,2) NOT NULL,
   `MATRICULA_TREN` varchar(20) NOT NULL,
+  `FECHA` date NOT NULL,
+  `PRECIO` float NOT NULL,
+  `HORA` varchar(5) NOT NULL,
   `RETRASO` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -156,31 +142,23 @@ ALTER TABLE `ADMINISTRADOR`
 -- Indices de la tabla `BILLETE`
 --
 ALTER TABLE `BILLETE`
-  ADD PRIMARY KEY (`ID_BILLETE`),
-  ADD KEY `ID_RESERVA` (`ID_RESERVA`),
-  ADD KEY `ID_RESERVA_2` (`ID_RESERVA`);
+  ADD PRIMARY KEY (`ID_BILLETE`,`ID_VIAJE`,`ID_USUARIO`),
+  ADD KEY `ID_USUARIO` (`ID_USUARIO`),
+  ADD KEY `ID_VIAJE` (`ID_VIAJE`);
 
 --
 -- Indices de la tabla `ESTACIONES`
 --
-ALTER TABLE `ESTACIONES`
+ALTER TABLE `ESTACION`
   ADD PRIMARY KEY (`ID_ESTACION`);
 
 --
--- Indices de la tabla `HISTORIAL_VIAJES`
+-- Indices de la tabla `HISTORIAL`
 --
-ALTER TABLE `HISTORIAL_VIAJES`
-  ADD PRIMARY KEY (`ID_HISTORIAL`,`ID_USUARIO`,`ID_RESERVA`),
+ALTER TABLE `HISTORIAL`
+  ADD PRIMARY KEY (`ID_HISTORIAL`,`ID_USUARIO`,`ID_BILLETE`),
   ADD KEY `ID_USUARIO` (`ID_USUARIO`),
-  ADD KEY `ID_RESERVA` (`ID_RESERVA`);
-
---
--- Indices de la tabla `RESERVAS`
---
-ALTER TABLE `RESERVAS`
-  ADD PRIMARY KEY (`ID_RESERVA`,`ID_USUARIO`,`ID_VIAJE`),
-  ADD KEY `ID_USUARIO` (`ID_USUARIO`),
-  ADD KEY `ID_VIAJE` (`ID_VIAJE`);
+  ADD KEY `ID_BILLETE` (`ID_BILLETE`);
 
 --
 -- Indices de la tabla `TREN`
@@ -198,10 +176,10 @@ ALTER TABLE `USUARIO`
 -- Indices de la tabla `VIAJE`
 --
 ALTER TABLE `VIAJE`
-  ADD PRIMARY KEY (`ID_VIAJE`,`ORIGEN`,`DESTINO`),
+  ADD PRIMARY KEY (`ID_VIAJE`,`ORIGEN`,`DESTINO`,`MATRICULA_TREN`),
+  ADD KEY `ORIGEN` (`ORIGEN`),
   ADD KEY `DESTINO` (`DESTINO`),
-  ADD KEY `MATRICULA_TREN` (`MATRICULA_TREN`),
-  ADD KEY `VIAJE_ibfk_1` (`ORIGEN`);
+  ADD KEY `MATRICULA_TREN` (`MATRICULA_TREN`);
 
 --
 -- Restricciones para tablas volcadas
@@ -211,28 +189,22 @@ ALTER TABLE `VIAJE`
 -- Filtros para la tabla `BILLETE`
 --
 ALTER TABLE `BILLETE`
-  ADD CONSTRAINT `BILLETE_ibfk_1` FOREIGN KEY (`ID_RESERVA`) REFERENCES `RESERVAS` (`ID_RESERVA`);
+  ADD CONSTRAINT `BILLETE_ibfk_1` FOREIGN KEY (`ID_USUARIO`) REFERENCES `USUARIO` (`ID_USUARIO`),
+  ADD CONSTRAINT `BILLETE_ibfk_2` FOREIGN KEY (`ID_VIAJE`) REFERENCES `VIAJE` (`ID_VIAJE`);
 
 --
--- Filtros para la tabla `HISTORIAL_VIAJES`
+-- Filtros para la tabla `HISTORIAL`
 --
-ALTER TABLE `HISTORIAL_VIAJES`
-  ADD CONSTRAINT `HISTORIAL_VIAJES_ibfk_1` FOREIGN KEY (`ID_USUARIO`) REFERENCES `USUARIO` (`ID_USUARIO`) ON DELETE CASCADE,
-  ADD CONSTRAINT `HISTORIAL_VIAJES_ibfk_2` FOREIGN KEY (`ID_RESERVA`) REFERENCES `RESERVAS` (`ID_RESERVA`);
-
---
--- Filtros para la tabla `RESERVAS`
---
-ALTER TABLE `RESERVAS`
-  ADD CONSTRAINT `RESERVAS_ibfk_1` FOREIGN KEY (`ID_USUARIO`) REFERENCES `USUARIO` (`ID_USUARIO`) ON DELETE CASCADE,
-  ADD CONSTRAINT `RESERVAS_ibfk_2` FOREIGN KEY (`ID_VIAJE`) REFERENCES `VIAJE` (`ID_VIAJE`);
+ALTER TABLE `HISTORIAL`
+  ADD CONSTRAINT `HISTORIAL_ibfk_1` FOREIGN KEY (`ID_USUARIO`) REFERENCES `USUARIO` (`ID_USUARIO`),
+  ADD CONSTRAINT `HISTORIAL_ibfk_2` FOREIGN KEY (`ID_BILLETE`) REFERENCES `BILLETE` (`ID_BILLETE`);
 
 --
 -- Filtros para la tabla `VIAJE`
 --
 ALTER TABLE `VIAJE`
-  ADD CONSTRAINT `VIAJE_ibfk_1` FOREIGN KEY (`ORIGEN`) REFERENCES `ESTACIONES` (`ID_ESTACION`) ON DELETE CASCADE,
-  ADD CONSTRAINT `VIAJE_ibfk_2` FOREIGN KEY (`DESTINO`) REFERENCES `ESTACIONES` (`ID_ESTACION`) ON DELETE CASCADE,
+  ADD CONSTRAINT `VIAJE_ibfk_1` FOREIGN KEY (`ORIGEN`) REFERENCES `ESTACION` (`ID_ESTACION`),
+  ADD CONSTRAINT `VIAJE_ibfk_2` FOREIGN KEY (`DESTINO`) REFERENCES `ESTACION` (`ID_ESTACION`),
   ADD CONSTRAINT `VIAJE_ibfk_3` FOREIGN KEY (`MATRICULA_TREN`) REFERENCES `TREN` (`MATRICULA`);
 COMMIT;
 
