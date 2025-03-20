@@ -251,9 +251,12 @@ async def create_administrador(admin: AdministradorCreate, db: Session = Depends
     return db_admin
 
 #Inicio sesion (Admin)
-@app.get("/administradores/", response_model=List[AdministradorResponse])
-async def get_administradores(db: Session = Depends(get_db)):
-    return db.query(Administrador).all()
+@app.get("/administradores/{admin_id}", response_model=List[AdministradorResponse])
+async def get_administrador(admin_id: int, db: Session = Depends(get_db)):
+    db_admin = db.query(Administrador).filter(Administrador.ID_ADMIN == admin_id).first()
+    if not db_admin:
+        raise HTTPException(status_code=401, detail="Administrador no encontrado")    
+    return db_admin
 
 
 
@@ -360,21 +363,6 @@ async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(ge
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
         
-#Avisar de retrasos
-@app.put("/viajes/{trip_id}/retraso", response_model=ViajeResponse)
-async def avisar_retraso(trip_id: int, retraso: int, db: Session = Depends(get_db)):
-    db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
-    if not db_trip:
-        raise HTTPException(status_code=404, detail="Viaje no encontrado")
-
-    db_trip.RETRASO = retraso  # Actualizamos el retraso
-    try:
-        db.commit()
-        db.refresh(db_trip)
-        return db_trip
-    except Exception as e:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
 
 
 #CRUD HISTORIAL -------------------------------------------------------------------------------------------------------------------------------
@@ -474,9 +462,6 @@ async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depen
         raise HTTPException(status_code=404, detail="El nuevo viaje no existe.")
     
 
-    if db_viaje_actual.FECHA != db_viaje_nuevo.FECHA:
-        raise HTTPException(status_code=400, detail=f"Solo puedes cambiar a un viaje con la misma fecha ({db_viaje_actual.FECHA}).")
-    
     db_billete.ID_VIAJE = new_id_viaje
     try:
         db.commit()
