@@ -1,9 +1,10 @@
+//La Navbar se importa aquí por que quiero que esté en todas las páginas
 import Navbar from './components/navbar';
 import './globals.css';
 
 export const metadata = {
-  title: 'My App',
-  description: 'Application with user avatar and dropdown',
+  title: 'Tenfe',
+  description: 'Aplicación de reserva de trenes',
 };
 
 export default function RootLayout({ children }) {
