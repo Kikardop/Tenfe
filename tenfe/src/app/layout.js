@@ -1,6 +1,8 @@
 //La Navbar se importa aquí por que quiero que esté en todas las páginas
-import Navbar from './components/navbar';
+//import Navbar from './components/navbar';
 import './globals.css';
+import Navbar from './components/navbar';
+
 
 export const metadata = {
   title: 'Tenfe',

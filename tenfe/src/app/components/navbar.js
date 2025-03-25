@@ -1,4 +1,3 @@
-// app/components/Navbar.jsx
 "use client"; // This is needed because we use client-side state and event handlers
 import Sections from "./sections"
 import Avatar from "./avatar"
