@@ -4,6 +4,34 @@ import React from 'react';
 import "slick-carousel/slick/slick.css"; 
 import "slick-carousel/slick/slick-theme.css";
 import Slider from "react-slick";
+import Image from 'next/image';
+import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
+
+const CustomPrevArrow = (props) => {
+  const { className, style, onClick } = props;
+  return (
+    <div
+      className={`${className} custom-prev-arrow`}
+      style={{ ...style, display: 'block', left: '10px', zIndex: 1 }}
+      onClick={onClick}
+    >
+      <FaArrowLeft className="text-white" size={24} />
+    </div>
+  );
+};
+
+const CustomNextArrow = (props) => {
+  const { className, style, onClick } = props;
+  return (
+    <div
+      className={`${className} custom-next-arrow`}
+      style={{ ...style, display: 'block', right: '10px', zIndex: 1 }}
+      onClick={onClick}
+    >
+      <FaArrowRight className="text-white" size={24} />
+    </div>
+  );
+};
 
 export default function Carrusel() {
   const settings = {
@@ -12,8 +40,8 @@ export default function Carrusel() {
     speed: 500,
     slidesToShow: 1,
     slidesToScroll: 1,
-    imageHeight: "h-64",
-    imageWidth: "w-full"
+    prevArrow: <CustomPrevArrow />,
+    nextArrow: <CustomNextArrow />
   };
 
   const images = [
@@ -27,7 +55,18 @@ export default function Carrusel() {
       <Slider {...settings}>
         {images.map((image, index) => (
           <div key={index} className="flex justify-center">
-            <img src={image.src} alt={image.alt} className={`${settings.imageWidth} ${settings.imageHeight} object-cover rounded-lg`} />
+            <Image 
+              src={image.src} 
+              alt={image.alt} 
+              width={500} 
+              height={380} 
+              style={{
+                display: 'block',
+                margin: '0 auto',
+                objectFit: 'cover',
+                borderRadius: '10px'
+              }} 
+            />
           </div>
         ))}
       </Slider>
