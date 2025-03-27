@@ -18,3 +18,12 @@ export default function Home() {
     </main>
   );
 }
+/*
+Carga de la pagina principal de usuario Pruebas
+*/
+import PaginaPricipal from './paginaPrincipal';
+export default function Home() {
+  return (
+    <PaginaPricipal/>
+  );
+}*/

@@ -2,7 +2,7 @@
 import './globals.css';
 import Navbar from './components/navbar';
 import { monstserrat } from './components/fuentes';
-
+import Footer from './components/footer';
 export const metadata = {
   title: 'Tenfe',
   description: 'Aplicación de reserva de trenes',
@@ -16,6 +16,7 @@ export default function RootLayout({ children }) {
         <main className="container mx-auto px-4 py-8">
           {children}
         </main>
+        <Footer />
       </body>
     </html>
   );

@@ -1,2 +1,101 @@
+from fastapi import FastAPI, HTTPException, Depends
+from sqlalchemy.orm import Session
+from fastapiFolder.database import get_db
+from models import Usuario, Historial
+from schemas import UsuarioCreate, UsuarioResponse
+from passlib.context import CryptContext
+
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
+app=FastAPI()
+# Password hashing
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+#CRUD USUARIOS -------------------------------------------------------------------------------------------------------------------------------
+
+#Registro de usuarios
+@app.post("/usuarios/", response_model=UsuarioResponse)
+async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
+    db_user_email = db.query(Usuario).filter(Usuario.EMAIL == user.EMAIL).first()
+    if db_user_email:
+            raise HTTPException(status_code=400, detail="El email ya está registrado.")
+
+    db_user_dni = db.query(Usuario).filter(Usuario.DNI == user.DNI).first()
+    if db_user_dni:
+        raise HTTPException(status_code=400, detail="El DNI ya está registrado.")
+    
+    hashed_password = pwd_context.hash(user.CONTRASEÑA)
+    db_user = Usuario(
+        DNI=user.DNI,
+        EMAIL=user.EMAIL,
+        CONTRASEÑA=hashed_password,
+        TELEFONO=user.TELEFONO,
+        NOMBRE=user.NOMBRE,
+        APELLIDOS=user.APELLIDOS,
+        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
+        PAIS=user.PAIS,
+        CODIGO_POSTAL=user.CODIGO_POSTAL
+    )
+    try:        
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+    
+
+
+#Inicio de sesión
+@app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
+async def get_usuario(user_id: int, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")    
+    return db_user
+    
+#Editar perfil de usuario
+@app.put("/usuarios/{user_id}", response_model=UsuarioResponse)
+async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+
+    db_user.DNI = user.DNI
+    db_user.EMAIL = user.EMAIL
+    db_user.CONTRASEÑA = pwd_context.hash(user.CONTRASEÑA)
+    db_user.TELEFONO = user.TELEFONO
+    db_user.NOMBRE = user.NOMBRE
+    db_user.APELLIDOS = user.APELLIDOS
+    db_user.FECHA_NACIMIENTO = user.FECHA_NACIMIENTO
+    db_user.PAIS = user.PAIS
+    db_user.CODIGO_POSTAL = user.CODIGO_POSTAL
+
+    try:
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+        
+#Eliminar perfil de usuario
+@app.delete("/usuarios/{user_id}")
+async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado")
+    
+    try:
+        db_historial = db.query(Historial).filter(Historial.ID_USUARIO == user_id).all()
+        for historial in db_historial:
+            db.delete(historial)
+
+        db.delete(db_user)
+        db.commit()
+        return {"message": f"Usuario con ID {user_id} eliminado correctamente"}
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
