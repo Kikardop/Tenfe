@@ -211,3 +211,132 @@ body {
   cursor: pointer;
   font-weight: 500;
 }
+
+.contenedor-acceso {
+  display: flex; /* Activa flexbox */
+  justify-content: space-between; /* Separa los elementos */
+  align-items: center; /* Centra verticalmente */
+  gap: 20px; /* Espacio entre los elementos */
+}
+
+
+/* --------------------------- Estilo para el contenedor de acceso ----------------------------------- */
+.acceso-titulo {
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: black;
+}
+
+.formulario-acceso {
+  border-radius: 0.75rem; /* rounded-xl */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+              0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+  padding: 1rem; /* p-4 */
+  background-color: #F9FAFB; /* bg-gray-50 */
+  margin-bottom: 1rem; /* mb-4 */
+
+  /* Añadir Flexbox al formulario para centrar los elementos */
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Centrado vertical */
+  align-items: center;     /* Centrado horizontal */
+}
+
+.button-aceptar {
+  background-color: #3B82F6; /* Azul similar a Tailwind bg-blue-500 */
+  color: #ffffff;
+  padding: 0.75rem 1.25rem; /* py-3 px-5 */
+  border-radius: 0.375rem;  /* rounded */
+  border: none;
+  cursor: pointer;
+  font-weight: 500;         /* Semibold */
+  display: block;           /* Asegura que el botón es un bloque */
+}
+
+.acceso-row {
+  display: block; /* Cambiar a block para apilar los elementos verticalmente */
+  margin-bottom: 0.75rem;
+}
+
+.acceso-input {
+  width: 100%;  /* Asegura que los inputs ocupen todo el ancho disponible */
+  border: 1px solid #D1D5DB; /* borde similar a Tailwind border */
+  border-radius: 0.375rem; /* rounded */
+  padding: 0.75rem; /* p-3 */
+  height: 3rem; /* h-12 */
+  color: #374151; /* text-gray-700 */
+}
+
+/* Agregar espacio entre los inputs */
+.acceso-input + .acceso-input {
+  margin-top: 0.75rem; /* Añadir espacio entre los campos */
+}
+
+
+/* --------------------------- Estilo para el contenedor de registro ----------------------------------- */
+
+.registro-titulo {
+  text-align: center;
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: black;
+}
+
+.intro-registro {
+  border-radius: 0.75rem; /* rounded-xl */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1),
+              0 2px 4px -1px rgba(0, 0, 0, 0.06); /* shadow-md */
+  padding: 1rem; /* p-4 */
+  background-color: #F9FAFB; /* bg-gray-50 */
+  margin-bottom: 1rem; /* mb-4 */
+
+  /* Añadir Flexbox al formulario para centrar los elementos */
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* Centrado vertical */
+  align-items: center;     /* Centrado horizontal */
+}
+
+
+.registro-container {
+  text-align: center;
+  margin-top: 15px;
+}
+
+.registro-boton {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.registro-imagen {
+  width: 400px;   /* Ajusta el tamaño de la imagen según tus necesidades */
+  height: auto;   /* Mantiene la proporción de la imagen */
+}
+
+
+/* Contenedor de los dos componentes (Acceso y Registro) */
+.inicio-sesion {
+  display: flex;
+  justify-content: center; /* Centra el contenido horizontalmente */
+  align-items: center; /* Centra el contenido verticalmente */
+  height: 100vh; /* Asegura que ocupe toda la altura de la pantalla */
+}
+
+.contenedor-acceso {
+  display: flex;
+  width: 100%; /* Ocupa todo el ancho disponible */
+}
+
+/* Asegura que los componentes Acceso y Registro tengan el mismo tamaño y se dividan 50% */
+.acceso, .registro {
+  width: 50%; /* Cada uno ocupa el 50% del ancho de la pantalla */
+  padding: 1rem; /* Añade algo de espacio dentro de cada sección */
+}

@@ -1,12 +1,12 @@
 import Footer from './components/footer';
 import Carrusel from './components/carrusel';
-
+/*
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col p-4 bg-gray-100">
-      {/* Contenedor principal con fondo gris claro */}
+      {/* Contenedor principal con fondo gris claro *//*}
       <section className="mt-4 flex flex-col items-center gap-4">
-        {/* Sección principal con margen superior y gap */}
+        {/* Sección principal con margen superior y gap *//*}
         <button className="bg-blue-600 text-white text-2xl font-bold py-4 px-8 rounded-lg shadow-md hover:bg-blue-700">
           COMENZAR
         </button>
@@ -17,13 +17,22 @@ export default function Home() {
       <Footer/>
     </main>
   );
-}
+}*/
 /*
 Carga de la pagina principal de usuario Pruebas
 */
+/*
 import PaginaPricipal from './paginaPrincipal';
 export default function Home() {
   return (
     <PaginaPricipal/>
   );
 }*/
+
+
+import Inicio_sesion from './inicio_sesion';
+export default function Home() {
+  return (
+    <Inicio_sesion/>
+  );
+}
