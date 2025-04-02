@@ -29,10 +29,18 @@ export default function Home() {
   );
 }*/
 
-
+/*
 import Inicio_sesion from './inicio_sesion';
 export default function Home() {
   return (
     <Inicio_sesion/>
+  );
+}*/
+
+
+import Formulario_registro from './formulario_registro';
+export default function Home() {
+  return (
+    <Formulario_registro/>
   );
 }

@@ -15,7 +15,7 @@ export default function Acceso() {
       <div className="registro-container">
         <button 
           className="registro-boton"
-          onClick={() => router.push("/registro")} // Cambia "/registro" por la ruta a otra pagina
+          onClick={() => router.push("../formulario_registro")} // No sé cómo ponerlo para que vaya a esa página
         >
           REGISTRO
         </button>
