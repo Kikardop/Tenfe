@@ -1,13 +1,13 @@
 "use client";
 
-import "../globals.css";
+
 import ButtonDescargar from "./buttonDescargar";
 import ButtonCancelar from "./buttonCancelar";
 
 export default function Billete({ billete }) {
   return (
-    <div className="billete-container">
-      <div className="billete-details">
+    <div className="rounded-xl shadow p-4 bg-white flex gap-4 items-center">
+      <div className="flex-1 flex flex-col gap-1">
         <div>
           {billete.origen} → {billete.destino}
         </div>
@@ -20,10 +20,10 @@ export default function Billete({ billete }) {
         <div>ID Carnet: {billete.idCarnet}</div>
       </div>
       <div className="billete-image-container">
-        <img src={billete.imagen} alt="viaje" className="billete-image" />
+        <img src={billete.imagen} alt="viaje" className="rounded-md w-full h-auto" />
       </div>
-      <div className="billete-actions">
-        <span className="billete-price">{billete.precio}€</span>
+      <div className="flex flex-col items-center gap-2">
+        <span className="text-lg font-semibold">{billete.precio}€</span>
         <ButtonDescargar />
         <ButtonCancelar />
       </div>

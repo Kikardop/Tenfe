@@ -1,10 +1,10 @@
 "use client";
 
-import "../globals.css";
+
 
 export default function ButtonCancelar({ onClick }) {
   return (
-    <button className="button-cancelar" onClick={onClick}>
+    <button className="bg-red-500 text-white py-1 px-3 rounded font-medium" onClick={onClick}>
       Cancelar Billete
     </button>
   );

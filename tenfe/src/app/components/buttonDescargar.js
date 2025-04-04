@@ -1,10 +1,10 @@
 "use client";
 
-import "../globals.css";
+
 
 export default function ButtonDescargar({ onClick }) {
   return (
-    <button className="button-descargar" onClick={onClick}>
+    <button className="bg-green-500 text-white py-1 px-3 rounded font-medium" onClick={onClick}>
       Descargar Billete
     </button>
   );
