@@ -1,71 +1,59 @@
-"use client"; // Esto fuerza a que el componente se ejecute en el cliente
+"use client";
 
 import React from 'react';
+import Slider from "react-slick";
 import "slick-carousel/slick/slick.css"; 
 import "slick-carousel/slick/slick-theme.css";
-import Slider from "react-slick";
 import Image from 'next/image';
-import { FaArrowLeft, FaArrowRight } from 'react-icons/fa';
-
-const CustomPrevArrow = (props) => {
-  const { className, style, onClick } = props;
-  return (
-    <div
-      className={`${className} custom-prev-arrow`}
-      style={{ ...style, display: 'block', left: '10px', zIndex: 1 }}
-      onClick={onClick}
-    >
-      <FaArrowLeft className="text-white" size={24} />
-    </div>
-  );
-};
-
-const CustomNextArrow = (props) => {
-  const { className, style, onClick } = props;
-  return (
-    <div
-      className={`${className} custom-next-arrow`}
-      style={{ ...style, display: 'block', right: '10px', zIndex: 1 }}
-      onClick={onClick}
-    >
-      <FaArrowRight className="text-white" size={24} />
-    </div>
-  );
-};
 
 export default function Carrusel() {
   const settings = {
     dots: true,
     infinite: true,
-    speed: 500,
-    slidesToShow: 1,
+    slidesToShow: 3,
     slidesToScroll: 1,
-    prevArrow: <CustomPrevArrow />,
-    nextArrow: <CustomNextArrow />
+    autoplay: true,
+    speed: 500,
+    autoplaySpeed: 3000,
+    cssEase: "linear",
+    responsive: [
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 2
+        }
+      },
+      {
+        breakpoint: 600,
+        settings: {
+          slidesToShow: 1
+        }
+      }
+    ]
   };
 
   const images = [
-    { src: "/Carrusel/personas felices.jpg", alt: "Imagen 1" },
-    { src: "/Carrusel/tren 1.jpg", alt: "Imagen 2" },
-    { src: "/Carrusel/tren 2.jpeg", alt: "Imagen 3" }
+    "/Carrusel/personas felices.jpg",
+    "/Carrusel/tren 1.jpg",
+    "/Carrusel/tren 2.jpeg",
   ];
 
   return (
-    <div className="w-full mt-4">
+    <div className="carousel-container" style={{ maxWidth: "1200px", margin: "0 auto", padding: "20px" }}>
       <Slider {...settings}>
         {images.map((image, index) => (
-          <div key={index} className="flex justify-center">
-            <Image 
-              src={image.src} 
-              alt={image.alt} 
-              width={500} 
-              height={380} 
+          <div key={index} className="slide">
+            <Image
+              src={image}
+              alt={`Slide ${index + 1}`}
+              width={400}
+              height={300}
               style={{
-                display: 'block',
-                margin: '0 auto',
-                objectFit: 'cover',
-                borderRadius: '10px'
-              }} 
+                width: "100%",
+                height: "300px",
+                objectFit: "cover",
+                borderRadius: "8px"
+              }}
             />
           </div>
         ))}

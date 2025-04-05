@@ -14,7 +14,6 @@ export default function Home() {
         <p className="text-lg text-gray-800 mt-4">¿POR QUÉ TENFE?</p>
         <Carrusel />
       </section>
-      <Footer/>
     </main>
   );
 }
