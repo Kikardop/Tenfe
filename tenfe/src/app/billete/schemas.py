@@ -10,6 +10,7 @@ class BilleteBase(BaseModel):
     ID_VIAJE: int
     VAGON: int
     ASIENTO: int
+    ESTADO: str  # disponible, reservado, cancelado
 
     class Config:
         orm_mode = True

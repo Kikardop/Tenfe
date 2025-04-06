@@ -9,8 +9,8 @@ class Viaje(Base):
     __tablename__ = "VIAJE"
 
     ID_VIAJE = Column(Integer, primary_key=True, autoincrement=True)
-    ORIGEN = Column(Integer,ForeignKey("ESTACION.ID_ESTACION"), nullable=False)
-    DESTINO = Column(Integer,ForeignKey("ESTACION.ID_ESTACION"), nullable=False)
+    ORIGEN = Column(Integer,ForeignKey("ESTACION.NOMBRE"), nullable=False)
+    DESTINO = Column(Integer,ForeignKey("ESTACION.NOMBRE"), nullable=False)
     HORA = Column(String(5), nullable=False)
     FECHA = Column(Date, nullable=False)
     PRECIO = Column(Float, nullable=False)

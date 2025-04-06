@@ -6,7 +6,6 @@ from pydantic import BaseModel
 
 # Modelos Pydantic para Estaciones
 class EstacionBase(BaseModel):
-    NOMBRE: str
     CIUDAD: str
     CODIGO_POSTAL: str
 
@@ -17,4 +16,4 @@ class EstacionCreate(EstacionBase):
     pass
 
 class EstacionResponse(EstacionBase):
-    ID_ESTACION: int
+    NOMBRE: str

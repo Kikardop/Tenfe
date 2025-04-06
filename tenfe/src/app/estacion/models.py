@@ -8,8 +8,7 @@ from fastapiFolder.database import Base
 class Estacion(Base):
     __tablename__ = "ESTACION"
 
-    ID_ESTACION = Column(Integer, primary_key=True, autoincrement=True)
-    NOMBRE = Column(String(50), nullable=False)
+    NOMBRE = Column(String(50),primary_key=True,)
     CIUDAD = Column(String(50), nullable=False)
     CODIGO_POSTAL = Column(String(10), nullable=False)
 

@@ -8,8 +8,8 @@ from pydantic import BaseModel
 
 # Modelos Pydantic para Viajes
 class ViajeBase(BaseModel):
-    ORIGEN: int
-    DESTINO: int
+    ORIGEN: str
+    DESTINO: str
     HORA: str
     FECHA: date
     PRECIO: float

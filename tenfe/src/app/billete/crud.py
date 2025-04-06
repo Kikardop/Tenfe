@@ -6,6 +6,7 @@ from fastapiFolder.database import get_db
 from models import  Billete
 from schemas import BilleteCreate, BilleteResponse
 
+
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
 app=FastAPI()
@@ -22,7 +23,8 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         ID_USUARIO=billete.ID_USUARIO,
         ID_VIAJE=billete.ID_VIAJE,
         VAGON=billete.VAGON,
-        ASIENTO=billete.ASIENTO
+        ASIENTO=billete.ASIENTO,
+        ESTADO=billete.ESTADO
     )
 
     try:

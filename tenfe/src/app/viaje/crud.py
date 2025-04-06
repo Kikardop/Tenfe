@@ -1,3 +1,4 @@
+from typing import List
 from fastapi import FastAPI, HTTPException, Depends
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
