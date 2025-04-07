@@ -1,9 +1,12 @@
 from fastapi import FastAPI, HTTPException, Depends
+import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
-from models import Usuario, Historial
-from schemas import UsuarioCreate, UsuarioResponse
+from tenfe.src.app.usuario.models import Usuario
+from tenfe.src.app.historial.models import Historial
+from tenfe.src.app.usuario.schemas import UsuarioCreate, UsuarioResponse
 from passlib.context import CryptContext
+from typing import List
 
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
@@ -17,7 +20,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
     db_user_email = db.query(Usuario).filter(Usuario.EMAIL == user.EMAIL).first()
     if db_user_email:
-            raise HTTPException(status_code=400, detail="El email ya está registrado.")
+        raise HTTPException(status_code=400, detail="El email ya está registrado.")
 
     db_user_dni = db.query(Usuario).filter(Usuario.DNI == user.DNI).first()
     if db_user_dni:
@@ -40,9 +43,9 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(db_user)
         return db_user
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
     
 
 
@@ -75,9 +78,9 @@ async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depend
         db.commit()
         db.refresh(db_user)
         return db_user
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
         
 #Eliminar perfil de usuario
 @app.delete("/usuarios/{user_id}")
@@ -94,8 +97,8 @@ async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
         db.delete(db_user)
         db.commit()
         return {"message": f"Usuario con ID {user_id} eliminado correctamente"}
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
 
 

@@ -1,10 +1,12 @@
-from typing import List
 from fastapi import FastAPI, HTTPException, Depends
-from passlib.context import CryptContext
+import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
 from models import  Billete
 from schemas import BilleteCreate, BilleteResponse
+from tenfe.src.app.viaje.models import Viaje
+from tenfe.src.app.usuario.models import Usuario
+
 
 
 #En este archivo se implementan las funciones que atenderán cada 
@@ -32,9 +34,10 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         db.commit()
         db.refresh(db_billete)
         return db_billete
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
+
 
 @app.put("/billetes/{billete_id}", response_model=BilleteResponse)
 async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depends(get_db)):
@@ -55,20 +58,32 @@ async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depen
         db.commit()
         db.refresh(db_billete)
         return db_billete
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
 
 @app.delete("/billetes/{billete_id}")
-async def cancelar_billete(billete_id: int, db: Session = Depends(get_db)):
+async def eliminar_billete(billete_id: int, db: Session = Depends(get_db)):
     db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
     if not db_billete:
         raise HTTPException(status_code=404, detail="Billete no encontrado")
     try:
         db.delete(db_billete)
         db.commit()
-        return {"message": f"Billete con ID {billete_id} cancelado correctamente"}
-    except Exception as e:
+        return {"message": f"Billete con ID {billete_id} eliminado correctamente"}
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
     
+@app.delete("/billetes/{billete_id}")
+async def cancelar_billete(billete_id: int, db: Session = Depends(get_db)):
+    db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
+    if not db_billete:
+        raise HTTPException(status_code=404, detail="Billete no encontrado")
+    db_billete.ESTADO = "CANCELADO"
+    try:
+        db.commit()
+        return {"message": f"Billete con ID {billete_id} cancelado correctamente"}
+    except sqlalchemy.exc.SQLAlchemyError as e:
+        db.rollback()
+        return {"error": str(e), "status_code": 400}

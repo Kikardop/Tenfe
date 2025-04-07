@@ -1,5 +1,6 @@
 from typing import List
 from fastapi import FastAPI,  Depends
+import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
 from models import Tren
@@ -19,7 +20,12 @@ async def create_tren(tren: TrenCreate,db: Session = Depends(get_db)):
         VAGON=tren.VAGON,
         ASIENTO=tren.ASIENTO
     )
-    db.add(db_tren)
-    db.commit()
-    db.refresh(db_tren)
-    return db_tren
+    try:
+        db.add(db_tren)
+        db.commit()
+        db.refresh(db_tren)
+        return db_tren
+    except sqlalchemy.exc.SQLAlchemyError as e:
+        db.rollback()
+        return {"error": str(e), "status_code": 400}
+    

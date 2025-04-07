@@ -8,7 +8,7 @@ export default function ButtonBuscar({ origen, destino, fecha, tipoViaje}) {
   const handleClick = async() => {
     try {
     const datosViaje ={origen, destino, fecha, tipoViaje};
-    const resultado= await buscarViajes(datosViaje);
+    const resultado= await buscarViajesUsuario(datosViaje);
 
     if (resultado) {
       sessionStorage.setItem("resultadoViaje", JSON.stringify(resultado)); // Guardar el resultado en sessionStorage

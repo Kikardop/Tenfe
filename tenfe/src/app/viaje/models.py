@@ -1,20 +1,19 @@
 from sqlalchemy import Column, Integer, String, Date, Float, ForeignKey
 from sqlalchemy.orm import relationship
 from fastapiFolder.database import Base
-#Aquí es donde se definen los modelos de la BD. Para ello, se 
-#implementan los Objetos de Acceso a Datos (Data Access Object - DAO) usando la 
-#librería SQLAlchemy.
+from tenfe.src.app.estacion.models import Estacion
+from tenfe.src.app.tren.models import Tren
 
 class Viaje(Base):
     __tablename__ = "VIAJE"
 
     ID_VIAJE = Column(Integer, primary_key=True, autoincrement=True)
-    ORIGEN = Column(Integer,ForeignKey("ESTACION.NOMBRE"), nullable=False)
-    DESTINO = Column(Integer,ForeignKey("ESTACION.NOMBRE"), nullable=False)
+    ORIGEN = Column(Integer,ForeignKey(Estacion.NOMBRE), nullable=False)
+    DESTINO = Column(Integer,ForeignKey(Estacion.NOMBRE), nullable=False)
     HORA = Column(String(5), nullable=False)
     FECHA = Column(Date, nullable=False)
     PRECIO = Column(Float, nullable=False)
-    MATRICULA_TREN = Column(String(20),ForeignKey("TREN.MATRICULA"), nullable=False)
+    MATRICULA_TREN = Column(String(20),ForeignKey(Tren.MATRICULA), nullable=False)
     RETRASO = Column(Integer, nullable=False)
 
     # Relationships

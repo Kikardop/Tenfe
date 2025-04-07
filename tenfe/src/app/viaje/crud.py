@@ -1,5 +1,7 @@
+from datetime import date
 from typing import List
 from fastapi import FastAPI, HTTPException, Depends
+import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
 from models import Viaje
@@ -43,12 +45,12 @@ async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
         db.add(db_viaje)
         db.commit()
         db.refresh(db_viaje)
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=402, detail=str(e))
+        return {"error": str(e), "status_code": 400}
 
 
-#Buscar viajes
+#Obtener viaje dado un id_viaje
 @app.get("/viajes/{trip_id}", response_model=List[ViajeResponse])
 async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
@@ -57,6 +59,15 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
      
     return db_trip
 
+
+#Buscar viajes por origen, destino y fecha
+@app.get("/viajes/buscar/{origen}/{destino}/{fecha}", response_model=List[ViajeResponse])
+async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = Depends(get_db)):
+    db_viajes = db.query(Viaje).filter(Viaje.ORIGEN == origen, Viaje.DESTINO == destino, Viaje.FECHA == fecha).all()
+    if not db_viajes:
+        raise HTTPException(status_code=404, detail="No se encontraron viajes")
+    
+    return db_viajes
 
 #Eliminar Viajes
 @app.delete("viajes/{trip_id}")
@@ -69,9 +80,9 @@ async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
         db.delete(db_viaje)
         db.commit()
         return {"message": f"Viaje con ID {trip_id} eliminado correctamente"}
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
         
 #Modificar viaje
 @app.put("/viajes/{trip_id}", response_model=ViajeResponse)
@@ -92,7 +103,7 @@ async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(ge
         db.commit()
         db.refresh(db_trip)
         return db_trip
-    except Exception as e:
+    except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        raise HTTPException(status_code=400, detail=str(e))
+        return {"error": str(e), "status_code": 400}
         

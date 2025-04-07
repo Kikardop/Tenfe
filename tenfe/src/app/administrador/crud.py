@@ -1,6 +1,7 @@
 from typing import List
 from fastapi import FastAPI, HTTPException, Depends
 from passlib.context import CryptContext
+import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
 from models import Administrador
@@ -20,7 +21,6 @@ async def create_administrador(admin: AdministradorCreate, db: Session = Depends
     admin_mail= db.query(Administrador).filter(Administrador.EMAIL==admin.EMAIL).first
     if(admin_mail):
         raise HTTPException(status_code=400, detail="El email ya está registrado.")
-    dni_admin= db.query(Administrador).filter(Administrador.DNI==admin.DNI).first
 
     hashed_password = pwd_context.hash(admin.CONTRASEÑA)
     db_admin = Administrador(
@@ -34,17 +34,21 @@ async def create_administrador(admin: AdministradorCreate, db: Session = Depends
         PAIS=admin.PAIS,
         CODIGO_POSTAL=admin.CODIGO_POSTAL
     )
-    db.add(db_admin)
-    db.commit()
-    db.refresh(db_admin)
-    return db_admin
+    try:
+        db.add(db_admin)
+        db.commit()
+        db.refresh(db_admin)
+    except sqlalchemy.exc.SQLAlchemyError as e:
+        db.rollback()
+        return {"error": str(e), "status_code": 400}
+    
 
 #Inicio sesion (Admin)
 @app.get("/administradores/{admin_id}", response_model=List[AdministradorResponse])
 async def get_administrador(admin_id: int, db: Session = Depends(get_db)):
     db_admin = db.query(Administrador).filter(Administrador.ID_ADMIN == admin_id).first()
     if not db_admin:
-        raise HTTPException(status_code=401, detail="Administrador no encontrado")    
+        raise HTTPException(status_code=404, detail="Administrador no encontrado")    
     return db_admin
 
 
