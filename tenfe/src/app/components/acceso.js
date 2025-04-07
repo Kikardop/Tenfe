@@ -1,9 +1,14 @@
 "use client";
 
-import "../globals.css";
-import ButtonAceptar from "./buttonAceptar";
+import { useState } from "react";
 
-export default function Acceso() {
+import "../globals.css";
+import ButtonAceptar from "./buttonEntrar";
+
+export default function Acceso({}) {
+  const [usuario, setUsuario] = useState("");
+  const [contraseña, setContraseña] = useState("");
+
 
   return (
     <div className="formulario-acceso">
@@ -12,16 +17,20 @@ export default function Acceso() {
         <input
           type="text"
           placeholder="ID CARNET"
+          value={usuario}
+          onChange={(e) => setUsuario(e.target.value)}
           className="acceso-input text-input"
         />
         <input
-          type="text"
+          type="password"
           placeholder="CONTRASEÑA"
+          value={contraseña}
+          onChange={(e) => setContraseña(e.target.value)}
           className="acceso-input text-input"
         />
       </div>
       <div className="acceso-row">
-        <ButtonAceptar />
+        <ButtonAceptar usuario={usuario} contraseña={contraseña}/>
       </div>
     </div>
   );

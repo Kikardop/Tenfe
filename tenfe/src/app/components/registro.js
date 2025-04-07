@@ -9,7 +9,7 @@ export default function Acceso() {
       <h2 className="registro-titulo">REGISTRO</h2>
       <img src="logo_mastenfe.jpeg" alt="Registro" className="registro-imagen" />
 
-      <Link href="/formulario_registro"> 
+      <Link href="/vistas/formulario_registro"> 
       <button className="registro-boton">
         Registro
       </button>

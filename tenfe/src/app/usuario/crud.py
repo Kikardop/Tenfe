@@ -49,12 +49,25 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
     
 
 
-#Inicio de sesión
+#Obtener id usuario - Comrpueba usuario
 @app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
         raise HTTPException(status_code=401, detail="Usuario no encontrado")    
+    return db_user
+
+#Inicio de sesión - Comprueba usuario y contraseña
+@app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
+async def get_login(user_id: int, contraseña: str, db: Session = Depends(get_db)):
+    db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")    
+    
+    # Verifica la contraseña
+    if not pwd_context.verify(contraseña, db_user.CONTRASEÑA):
+        raise HTTPException(status_code=401, detail="Contraseña incorrecta")
+    
     return db_user
     
 #Editar perfil de usuario

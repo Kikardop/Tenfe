@@ -1,7 +1,7 @@
 "use client";
 
 import Billete from "@/app/components/billete";
-import ButtonAceptar from "@/app/components/buttonAceptar";
+import ButtonAceptar from "@/app/components/buttonEntrar";
 
 
 export default function Home() {

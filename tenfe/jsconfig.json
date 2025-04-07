@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "target": "ES6",         // Añadido
+    "lib": ["ES6", "DOM"],   // Añadido
     "paths": {
       "@/*": ["./src/*"]
     }

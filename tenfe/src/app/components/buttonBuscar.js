@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { buscarViajes } from "@/app/api";
+import { buscarViajes, buscarViajesUsuario } from "@/app/api";
 
 
 export default function ButtonBuscar({ origen, destino, fecha, tipoViaje}) {

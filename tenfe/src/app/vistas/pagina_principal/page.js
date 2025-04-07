@@ -32,13 +32,15 @@ export default function Home() {
 
   return (
     <div className="pagina-principal">
-        <Navbar />
         <main className="main-content">
             <Buscador />
-            <CarnetUsuario userData={userData} />
+            {userData ? (
+              <CarnetUsuario userData={userData} />
+            ) : (
+              <p>Cargando datos del usuario...</p>
+            )}
             <HistorialUsuario historial={historial} />
         </main>
-        <Footer/>
     </div>
   );
 }

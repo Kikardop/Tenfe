@@ -106,4 +106,5 @@ async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(ge
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
         return {"error": str(e), "status_code": 400}
-        
+
+
