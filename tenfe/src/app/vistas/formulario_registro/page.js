@@ -6,6 +6,51 @@ import Footer from "@/app/components/footer";
 
 export default function Home() {
 
+// Estados para los valores de los campos del formulario
+  const [nombre, setNombre] = useState("");
+  const [apellido, setApellido] = useState("");
+  const [email, setEmail] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [fechaNacimiento, setFechaNacimiento] = useState("");
+  const [pais, setPais] = useState("");
+  const [codigoPostal, setCodigoPostal] = useState("");
+  const [dni, setDni] = useState("");
+  const [contraseña, setContraseña] = useState("");
+
+  const handleSubmit = async () => {
+    const userData = {
+      NOMBRE: nombre,
+      APELLIDOS: apellido,
+      EMAIL: email,
+      TELEFONO: telefono,
+      FECHA_NACIMIENTO: fechaNacimiento,
+      PAIS: pais,
+      CODIGO_POSTAL: codigoPostal,
+      DNI: dni,
+      CONTRASEÑA: contraseña
+    };
+
+    try {
+      const response = await fetch("/usuarios/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(userData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Error en el registro");
+      }
+
+      const data = await response.json();
+      console.log("Usuario registrado", data);
+      // Aquí podrías hacer alguna acción adicional, como redirigir a otra página
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
   return (
     <div className="formulario-registro">
       <h2 className="datos-titulo">DATOS BÁSICOS</h2>

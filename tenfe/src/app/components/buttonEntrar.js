@@ -5,7 +5,6 @@ import "../globals.css";
 export default function ButtonEntrar({ usuario, contraseña }) {
   const onClick = async () => {
     try {
-      // Enviar los datos del usuario y contraseña en el cuerpo de la solicitud
       const response = await fetch("http://localhost:8000/login", {
         method: "POST",
         headers: {

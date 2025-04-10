@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import "../globals.css";
-import ButtonAceptar from "./buttonEntrar";
+import ButtonEntrar from "./buttonEntrar";
 
 export default function Acceso({}) {
   const [usuario, setUsuario] = useState("");
@@ -30,7 +30,7 @@ export default function Acceso({}) {
         />
       </div>
       <div className="acceso-row">
-        <ButtonAceptar usuario={usuario} contraseña={contraseña}/>
+        <ButtonEntrar usuario={usuario} contraseña={contraseña}/>
       </div>
     </div>
   );
