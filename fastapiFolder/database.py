@@ -21,7 +21,8 @@ app.add_middleware(
 
 
 # Database configuration
-SQLALCHEMY_DATABASE_URL = "mysql+pymysql://webapp:admin@localhost/webapp"
+#SQLALCHEMY_DATABASE_URL = "mysql+pymysql://webapp:admin@localhost/webapp"
+SQLALCHEMY_DATABASE_URL = "mysql+pymysql://root:admin@localhost/webapp"
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
