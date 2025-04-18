@@ -1,5 +1,5 @@
-const config = { 
-    apiBaseUrl: 'http://localhost:8000', 
-  }; 
-   
-  export default config;
+const config = {
+  apiBaseUrl: 'http://localhost:8000',
+};
+
+export default config;

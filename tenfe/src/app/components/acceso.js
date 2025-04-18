@@ -3,10 +3,10 @@
 import { useState } from "react";
 
 import "../globals.css";
-import ButtonAceptar from "./buttonEntrar";
+import ButtonEntrar from "./buttonEntrar";
 
 export default function Acceso({}) {
-  const [usuario, setUsuario] = useState("");
+  const [dni, setDni] = useState("");
   const [contraseña, setContraseña] = useState("");
 
 
@@ -16,9 +16,9 @@ export default function Acceso({}) {
       <div className="acceso-row">
         <input
           type="text"
-          placeholder="ID CARNET"
-          value={usuario}
-          onChange={(e) => setUsuario(e.target.value)}
+          placeholder="DNI"
+          value={dni}
+          onChange={(e) => setDni(e.target.value)}
           className="acceso-input text-input"
         />
         <input
@@ -30,7 +30,7 @@ export default function Acceso({}) {
         />
       </div>
       <div className="acceso-row">
-        <ButtonAceptar usuario={usuario} contraseña={contraseña}/>
+        <ButtonEntrar dni={dni} contraseña={contraseña}/>
       </div>
     </div>
   );

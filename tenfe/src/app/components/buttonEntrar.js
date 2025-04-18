@@ -2,18 +2,21 @@
 
 import "../globals.css";
 
-export default function ButtonEntrar({ usuario, contraseña }) {
+export default function ButtonEntrar({ dni, contraseña }) {
   const onClick = async () => {
     try {
-      // Enviar los datos del usuario y contraseña en el cuerpo de la solicitud
-      const response = await fetch("http://localhost:8000/login", {
+      console.log("Enviando:",{
+        DNI:dni,
+        CONTRASEÑA:contraseña
+      });
+      const response = await fetch("http://localhost:8000/usuarios/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          user_id: parseInt(usuario),  
-          contraseña: contraseña       
+          DNI: dni,            
+          CONTRASEÑA: contraseña    
         })
       });
 
@@ -21,6 +24,11 @@ export default function ButtonEntrar({ usuario, contraseña }) {
         const userData = await response.json();
         console.log("Usuario encontrado:", userData);
         alert("Inicio de sesión exitoso");
+
+        localStorage.setItem("usuario_id", userData.ID_USUARIO);
+        localStorage.setItem("nombre", userData.NOMBRE);
+
+        router.push("/vistas/pagina_principal");
       } else {
         const errorData = await response.json();
         console.error("Error:", errorData);
