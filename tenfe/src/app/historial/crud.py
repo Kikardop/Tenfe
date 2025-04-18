@@ -36,6 +36,7 @@ async def get_historial(user_id: int, db: Session = Depends(get_db)):
     return historial
 
 
+
 # Añadir billete al historial - se llama en create_billete
 @app.post("/historiales/{user_id}/billete/", response_model=HistorialResponse)
 async def add_billete(user_id: int, historial: HistorialCreate, db: Session = Depends(get_db)):

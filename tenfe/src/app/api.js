@@ -23,3 +23,5 @@ export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
 
   return await response.json();
 };
+
+

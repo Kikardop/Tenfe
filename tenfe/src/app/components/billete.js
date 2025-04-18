@@ -1,10 +1,14 @@
 "use client";
 
-
 import ButtonDescargar from "./buttonDescargar";
 import ButtonCancelar from "./buttonCancelar";
-
+import { generarPDF } from "@/app/utils/generarPDF";
 export default function Billete({ billete }) {
+
+  const handleDescargar = () => {
+    generarPDF(billete);
+  };
+
   return (
     <div className="rounded-xl shadow p-4 bg-white flex gap-4 items-center">
       <div className="flex-1 flex flex-col gap-1">
@@ -24,7 +28,7 @@ export default function Billete({ billete }) {
       </div>
       <div className="flex flex-col items-center gap-2">
         <span className="text-lg font-semibold">{billete.precio}€</span>
-        <ButtonDescargar />
+        <ButtonDescargar onClick={handleDescargar}/>
         <ButtonCancelar />
       </div>
     </div>

@@ -16,12 +16,12 @@ export default function Home() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [usuario, billetes] = await Promise.all([
+        const [usuario, historial] = await Promise.all([
           fetchUserData(idUsuario),
           fetchHistorialBilletes(idUsuario)
         ]);
         setUserData(usuario);
-        setHistorial(billetes);
+        setHistorial(historial);
       } catch (error) {
         console.error("Error al cargar datos:", error);
       }
@@ -32,6 +32,7 @@ export default function Home() {
 
   return (
     <div className="pagina-principal">
+        <Navbar />
         <main className="main-content">
             <Buscador />
             {userData ? (
@@ -41,6 +42,7 @@ export default function Home() {
             )}
             <HistorialUsuario historial={historial} />
         </main>
+        <Footer />
     </div>
   );
 }
