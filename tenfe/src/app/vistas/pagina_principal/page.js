@@ -11,9 +11,20 @@ export default function Home() {
   // Estado para almacenar los datos del usuario y el historial de billetes
   const [userData, setUserData] = useState(null);
   const [historial, setHistorial] = useState([]);
-  const idUsuario = 1; // Obtener tras login real
+  const [idUsuario, setIdUsuario] = useState(null);
+
+    // 1) Al montar el componente, leemos el ID de localStorage
+  useEffect(() => {
+    const storedId = localStorage.getItem("usuario_id");
+    if (storedId) {
+      setIdUsuario(storedId);
+    } else {
+      console.warn("No hay usuario logueado en localStorage");
+    }
+  }, []);
 
   useEffect(() => {
+    if (!idUsuario) return;    // Esperamos a tener el ID
     const fetchData = async () => {
       try {
         const [usuario, historial] = await Promise.all([
@@ -28,7 +39,7 @@ export default function Home() {
     };
 
     fetchData();
-  }, []);
+  }, [idUsuario]);
 
   return (
     <div className="pagina-principal">
