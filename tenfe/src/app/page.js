@@ -16,7 +16,7 @@ export default function Home() {
         <div className="w-full border-t border-gray-300 mt-4"></div>
         <p className="text-lg text-gray-800 mt-4">¿POR QUÉ TENFE?</p>
         <Carrusel />
-        </section>
+      </section>
     </main>
   );
 }

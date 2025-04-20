@@ -265,14 +265,6 @@ CREATE TABLE `USUARIO` (
   PRIMARY KEY (`ID_USUARIO`) 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
---
--- Volcado de datos para la tabla `USUARIO`
---
-
-INSERT INTO `USUARIO` (`DNI`, `EMAIL`, `CONTRASEÑA`, `TELEFONO`, `NOMBRE`, `APELLIDOS`, `FECHA_NACIMINETO`, `PAIS`, `CODIGO_POSTAL`) VALUES
-('12345678A', 'usuario1@example.com', '0b14d501a594442a01c6859541bcb3e8164d183d32937b851835442f69d5c94e', '612345678', 'Juan', 'Perez', '1990-01-01', 'España', '28001'),
-('87654321B', 'usuario2@example.com', '6cf615d5bcaac778352a8f1f3360d23f02f34ec182e259897fd6ce485d7870d4', '623456789', 'Ana', 'Lopez', '1985-02-15', 'España', '28002'),
-('11223344C', 'usuario3@example.com', '5906ac361a137e2d286465cd6588ebb5ac3f5ae955001100bc41577c3d751764', '634567890', 'Carlos', 'Gomez', '1992-03-20', 'España', '28003');
 
 -- --------------------------------------------------------
 
