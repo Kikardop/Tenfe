@@ -3,62 +3,24 @@ import { useState, useEffect  } from "react";
 
 import Viaje from '@/app/components/viaje';
 import Siguiente from '@/app/components/buttonSiguiente';
-import Buscador from '@/app/components/buscador';
 
 function ReservaViajes() {
 
-/*
-  const billetePrueba ={
-      ID_VIAJE: 1,
-      ORIGEN: "Madrid",
-      DESTINO: "Barcelona",
-      FECHA: "2025-04-10",
-      HORA: "10:00",
-      PRECIO: "50€",
-  }
-  
-  const billetePrueba2 = {
-    ID_VIAJE: 2,
-    ORIGEN: "Sevilla",
-    DESTINO: "Valencia",
-    FECHA: "2025-04-12",
-    HORA: "14:00",
-    PRECIO: "45€",
-  };
-
-  const billetePrueba3 = {
-    ID_VIAJE: 3,
-    ORIGEN: "Granada",
-    DESTINO: "Málaga",
-    FECHA: "2025-04-15",
-    HORA: "09:30",
-    PRECIO: "30€",
-  };
-
-  const billetesPrueba = [billetePrueba, billetePrueba2, billetePrueba3];
-  const [viajeSeleccionado, setViajeSeleccionado] = useState(null);
-*/
-
   const [viajes, setViajes] = useState([]);
+  const [tipoViaje, setTipoViaje] = useState("soloIda");
+  const [viajeSeleccionado, setViajeSeleccionado] = useState(null);
 
   useEffect(() => {
-    const fetchData = async () => {
-      // Leer los datos guardados previamente por ButtonBuscar
-      const datosGuardados = sessionStorage.getItem("datosBusqueda");
+    const resultadoGuardado = sessionStorage.getItem("resultadoViaje");
+    const tipo = sessionStorage.getItem("tipoViaje") || "soloIda";
+    setTipoViaje(tipo);
 
-      if (datosGuardados) {
-        const { origen, destino, fecha } = JSON.parse(datosGuardados);
-
-        const resultados = await get_viajes_odf({ origen, destino, fecha });
-        if (resultados) {
-          setViajes(resultados);
-        } else {
-          alert("No se encontraron viajes.");
-        }
-      }
-    };
-
-    fetchData();
+    if (resultadoGuardado) {
+      const datos = JSON.parse(resultadoGuardado);
+      setViajes(datos);
+    } else {
+      setViajes([]);
+    }
   }, []);
 
   return (
@@ -76,9 +38,10 @@ function ReservaViajes() {
           />
         ))
       ) : (
-        <p className="text-red-600 font-semibold text-center">No hay viajes disponibles. Realiza una nueva búsqueda.</p>
+        <p className="text-red-600 font-semibold text-center">
+          No hay viajes disponibles. Realiza una nueva búsqueda.</p>
       )}
-      <Siguiente />
+      <Siguiente tipoViaje={tipoViaje}/>
     </div>
 
   );

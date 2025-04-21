@@ -1,20 +1,23 @@
+from fastapi import FastAPI, APIRouter, HTTPException, Depends
+from sqlalchemy.orm import Session
 from datetime import date
 from typing import List
-from fastapi import FastAPI, HTTPException, Depends
+from urllib.parse import unquote
 import sqlalchemy
-from sqlalchemy.orm import Session
+
 from fastapiFolder.database import get_db
 from models import Viaje
 from schemas import ViajeCreate, ViajeResponse
 
 
+router = APIRouter()
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
-app = FastAPI()
+
 #CRUD VIAJES -------------------------------------------------------------------------------------------------------------------------------
 
 #Añadir viajes
-@app.post("/viajes/", response_model=ViajeResponse)
+@router.post("/viajes/", response_model=ViajeResponse)
 async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
 
     db_trip_origen = db.query(Viaje).filter(Viaje.ORIGEN == trip.ORIGEN).first()
@@ -51,7 +54,7 @@ async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
 
 
 #Obtener viaje dado un id_viaje
-@app.get("/viajes/{trip_id}", response_model=List[ViajeResponse])
+@router.get("/viajes/{trip_id}", response_model=List[ViajeResponse])
 async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
     if not db_trip:
@@ -61,8 +64,11 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
 
 
 #Buscar viajes por origen, destino y fecha
-@app.get("/viajes/buscar/{origen}/{destino}/{fecha}", response_model=List[ViajeResponse])
+@router.get("/viajes/buscar/{origen}/{destino}/{fecha}", response_model=List[ViajeResponse])
 async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = Depends(get_db)):
+    origen = unquote(origen)
+    destino = unquote(destino)
+
     db_viajes = db.query(Viaje).filter(Viaje.ORIGEN == origen, Viaje.DESTINO == destino, Viaje.FECHA == fecha).all()
     if not db_viajes:
         raise HTTPException(status_code=404, detail="No se encontraron viajes")
@@ -70,7 +76,7 @@ async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = D
     return db_viajes
 
 #Eliminar Viajes
-@app.delete("viajes/{trip_id}")
+@router.delete("viajes/{trip_id}")
 async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
     db_viaje= db.query(Viaje).filter(Viaje.ID_VIAJE==trip_id).first
     if not db_viaje:
@@ -85,7 +91,7 @@ async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
         return {"error": str(e), "status_code": 400}
         
 #Modificar viaje
-@app.put("/viajes/{trip_id}", response_model=ViajeResponse)
+@router.put("/viajes/{trip_id}", response_model=ViajeResponse)
 async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(get_db)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
     if not db_trip:
@@ -108,3 +114,6 @@ async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(ge
         return {"error": str(e), "status_code": 400}
 
 
+app = FastAPI()
+
+app.include_router(router)

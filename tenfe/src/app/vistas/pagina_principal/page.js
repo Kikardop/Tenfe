@@ -43,7 +43,6 @@ export default function Home() {
 
   return (
     <div className="pagina-principal">
-        <Navbar />
         <main className="main-content">
             <Buscador />
             {userData ? (
@@ -53,7 +52,6 @@ export default function Home() {
             )}
             <HistorialUsuario historial={historial} />
         </main>
-        <Footer />
     </div>
   );
 }

@@ -11,6 +11,7 @@ export default function Buscador() {
   const [fecha, setFecha] = useState("");
   const [tipoViaje, setTipoViaje] = useState("soloIda");
 
+
   return (
     <div className="rounded-xl shadow-md p-4 bg-gray-50 mb-4">
       <div className="flex gap-4 mb-3">

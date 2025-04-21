@@ -27,10 +27,6 @@ export default function Home() {
           const queryParams = new URLSearchParams(formData).toString();
           router.push(`/vistas/registro_contrasenia?${queryParams}`);
 
-          /*router.push({
-            pathname: "/registro_contrasenia",
-            query: { ...formData},
-          });*/
         }
       } catch (error) {
         console.error("Error al comprobar los datos:", error.message);
