@@ -4,6 +4,9 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
   const { ID_VIAJE, ORIGEN, DESTINO, FECHA, PRECIO, HORA } = viaje;
 
   return (
+    <div className={`border rounded-lg p-4 mb-4 flex items-center justify-between shadow-md 
+      ${viajeSeleccionado === ID_VIAJE ? "bg-blue-50 border-blue-500" : "bg-white border-gray-300"}`}>
+
     <div className="border rounded-lg p-4 mb-4 flex items-center justify-between bg-white shadow-md">
       {/* Información del viaje */}
       <div className="flex flex-col gap-2">
@@ -32,7 +35,10 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
               name="tipoViaje"
               value={ID_VIAJE}
               checked={viajeSeleccionado === ID_VIAJE}
-              onChange={() => setViajeSeleccionado(ID_VIAJE)}
+              onChange={() => {
+                setViajeSeleccionado(ID_VIAJE);
+                sessionStorage.setItem("viajeSeleccionado", JSON.stringify(viaje));
+              }}
             />
              Seleccionar
           </label>
@@ -44,5 +50,6 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
         )}
       </div>
     </div>
+  </div>
   );
 }

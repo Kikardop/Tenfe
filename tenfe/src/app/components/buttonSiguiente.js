@@ -7,6 +7,13 @@ export default function ButtonSiguiente({ tipoViaje }) {
   const router = useRouter();
 
   const handleClick = () => {
+    const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado");
+
+    if (!viajeSeleccionado) {
+      alert("Debes seleccionar un viaje antes de continuar.");
+      return;
+    }
+    
     if (tipoViaje === "soloIda") {
       router.push("/vistas/confirmacion_reserva"); // Redirige a la vista de confirmación
     } else if (tipoViaje === "idaVuelta") {

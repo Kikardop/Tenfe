@@ -1,8 +1,11 @@
 "use client";
 
 import "../globals.css";
+import { useRouter } from "next/navigation";
 
 export default function ButtonEntrar({ dni, contraseña }) {
+  const router = useRouter();
+  
   const onClick = async () => {
     try {
       console.log("Enviando:",{

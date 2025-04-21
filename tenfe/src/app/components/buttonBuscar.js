@@ -6,13 +6,19 @@ import { buscarViajes, buscarViajesUsuario } from "@/app/api";
 export default function ButtonBuscar({ origen, destino, fecha, tipoViaje}) {
   const router = useRouter();
   const handleClick = async() => {
+    if (!origen || !destino || !fecha) {
+      alert("Por favor, completa todos los campos.");
+      return;
+    }
+
     try {
     const datosViaje ={origen, destino, fecha, tipoViaje};
-    const resultado= await buscarViajesUsuario(datosViaje);
+    const resultado = await buscarViajesUsuario(datosViaje);
 
     if (resultado) {
-      sessionStorage.setItem("resultadoViaje", JSON.stringify(resultado)); // Guardar el resultado en sessionStorage
-      router.push("/vistas/reserva_viajes"); // Redirigir a la página de resultados
+      sessionStorage.setItem("resultadoViaje", JSON.stringify(resultado)); 
+      sessionStorage.setItem("tipoViaje", tipoViaje);
+      router.push("/vistas/reserva_viajes"); 
     } else {
       alert("No se encontraron viajes disponibles.");
     }

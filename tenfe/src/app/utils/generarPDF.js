@@ -1,6 +1,6 @@
 import jsPDF from "jspdf";
 
-export const generarPDF = (billete) => {
+export const generarPDF = async (billete) => {
   const doc = new jsPDF();
 
   
