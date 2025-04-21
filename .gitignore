@@ -1,2 +1,3 @@
 .next
 .venv/
+*.pyc
