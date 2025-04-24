@@ -16,11 +16,10 @@ export const fetchHistorialBilletes = async (idUsuario) => {
 
 // 3. Buscar viajes
 export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
-  const [dia, mes, año] = fecha.split("/");
-  const isoDate = `${año}-${mes.padStart(2,"0")}-${dia.padStart(2,"0")}`; 
+  
   const encodedOrigen  = encodeURIComponent(origen.trim());
   const encodedDestino = encodeURIComponent(destino.trim());
-  const response = await fetch(`${apiBaseUrl}/viajes/buscar/${encodedOrigen}/${encodedDestino}/${isoDate}`);
+  const response = await fetch(`${apiBaseUrl}/viajes/buscar/${origen}/${destino}/${fecha}`);
   
   if (!response.ok) {
     if (response.status === 404) return [];

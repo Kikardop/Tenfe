@@ -66,9 +66,8 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
 #Buscar viajes por origen, destino y fecha
 @router.get("/viajes/buscar/{origen}/{destino}/{fecha}", response_model=List[ViajeResponse])
 async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = Depends(get_db)):
-    origen = unquote(origen)
-    destino = unquote(destino)
-
+    
+    print(origen, destino, fecha)
     db_viajes = db.query(Viaje).filter(Viaje.ORIGEN == origen, Viaje.DESTINO == destino, Viaje.FECHA == fecha).all()
     
     return db_viajes
