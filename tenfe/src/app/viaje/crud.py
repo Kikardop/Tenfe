@@ -70,8 +70,6 @@ async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = D
     destino = unquote(destino)
 
     db_viajes = db.query(Viaje).filter(Viaje.ORIGEN == origen, Viaje.DESTINO == destino, Viaje.FECHA == fecha).all()
-    if not db_viajes:
-        raise HTTPException(status_code=404, detail="No se encontraron viajes")
     
     return db_viajes
 
