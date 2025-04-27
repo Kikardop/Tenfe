@@ -26,10 +26,10 @@ export default function ButtonEntrar({ dni, contraseña }) {
       if (response.ok) {
         const userData = await response.json();
         console.log("Usuario encontrado:", userData);
-        alert("Inicio de sesión exitoso");
+        alert("Inicio de sesión exitoso. User ID: " + userData.ID_USUARIO);
 
-        localStorage.setItem("usuario_id", userData.ID_USUARIO);
-        localStorage.setItem("nombre", userData.NOMBRE);
+        sessionStorage.setItem("usuario_id", userData.ID_USUARIO);
+        sessionStorage.setItem("nombre", userData.NOMBRE);
 
         router.push("/vistas/pagina_principal");
       } else {

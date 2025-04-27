@@ -11,11 +11,18 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
-      <body className={`${monstserrat.className} antialiased`}>
+      <body
+        className={`
+          ${monstserrat.className} antialiased 
+          flex flex-col min-h-screen
+        `}
+      >
         <Navbar />
-        <main className="container mx-auto px-4 py-8">
+
+        <main className="container mx-auto px-4 py-8 flex-grow">
           {children}
         </main>
+
         <Footer />
       </body>
     </html>

@@ -13,6 +13,7 @@ export default function ButtonBuscar({ origen, destino, fecha, tipoViaje}) {
 
     try {
     const datosViaje ={origen, destino, fecha, tipoViaje};
+
     const resultado = await buscarViajesUsuario(datosViaje);
 
     if (resultado) {

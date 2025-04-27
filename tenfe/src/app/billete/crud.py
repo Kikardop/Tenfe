@@ -1,9 +1,9 @@
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
-from models import  Billete
-from schemas import BilleteCreate, BilleteResponse
+from tenfe.src.app.billete.models import  Billete
+from tenfe.src.app.billete.schemas import BilleteCreate, BilleteResponse
 from tenfe.src.app.viaje.models import Viaje
 from tenfe.src.app.usuario.models import Usuario
 
@@ -11,10 +11,11 @@ from tenfe.src.app.usuario.models import Usuario
 
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
-app=FastAPI()
+#app=FastAPI()
 #CRUD BILLETES -------------------------------------------------------------------------------------------------------------------------------
-  
-@app.post("/billetes/", response_model=BilleteResponse)
+router = APIRouter()
+
+@router.post("/", response_model=BilleteResponse)
 async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
     if not db.query(Viaje).filter(Viaje.ID_VIAJE == billete.ID_VIAJE).first():
         raise HTTPException(status_code=404, detail="Viaje no encontrado")
@@ -36,10 +37,10 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         return db_billete
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        return {"error": str(e), "status_code": 400}
+        raise HTTPException(status_code=400, detail=str(e))
 
 
-@app.put("/billetes/{billete_id}", response_model=BilleteResponse)
+@router.put("/{billete_id}", response_model=BilleteResponse)
 async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depends(get_db)):
     db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
     if not db_billete:
@@ -62,7 +63,7 @@ async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depen
         db.rollback()
         return {"error": str(e), "status_code": 400}
 
-@app.delete("/billetes/{billete_id}")
+@router.delete("/{billete_id}")
 async def eliminar_billete(billete_id: int, db: Session = Depends(get_db)):
     db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
     if not db_billete:
@@ -75,7 +76,7 @@ async def eliminar_billete(billete_id: int, db: Session = Depends(get_db)):
         db.rollback()
         return {"error": str(e), "status_code": 400}
     
-@app.delete("/billetes/{billete_id}")
+@router.delete("/{billete_id}")
 async def cancelar_billete(billete_id: int, db: Session = Depends(get_db)):
     db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
     if not db_billete:
@@ -87,3 +88,10 @@ async def cancelar_billete(billete_id: int, db: Session = Depends(get_db)):
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
         return {"error": str(e), "status_code": 400}
+
+@router.get("/{billete_id}", response_model=BilleteResponse)
+async def get_billete(billete_id: int, db: Session = Depends(get_db)):
+    db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
+    if not db_billete:
+        raise HTTPException(status_code=404, detail="Billete no encontrado")
+    return db_billete

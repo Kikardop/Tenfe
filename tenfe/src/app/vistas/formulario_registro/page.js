@@ -124,6 +124,7 @@ export default function Home() {
                 name="FECHA_NACIMIENTO"
                 placeholder="Fecha de nacimiento"
                 className="date-input" 
+                style={{ color: "black" }}
                 onChange={handleChange} value={formData.FECHA_NACIMIENTO}
             />
   

@@ -1,18 +1,19 @@
 from typing import List
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
 from fastapiFolder.database import get_db
-from models import Historial
-from schemas import HistorialCreate, HistorialResponse
+from tenfe.src.app.historial.models import Historial
+from tenfe.src.app.historial.schemas import HistorialCreate, HistorialResponse
 from tenfe.src.app.usuario.models import Usuario
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
-app = FastAPI()
+#app = FastAPI()
 #CRUD HISTORIAL -------------------------------------------------------------------------------------------------------------------------------
+router = APIRouter()
 
 #Crear historial - se llama en create_user
-@app.post("/historiales/", response_model=HistorialResponse)
+@router.post("/", response_model=HistorialResponse)
 async def create_historial(historial: HistorialCreate, db: Session = Depends(get_db)):
     db_historial = Historial(
         ID_USUARIO=historial.ID_USUARIO,
@@ -28,7 +29,7 @@ async def create_historial(historial: HistorialCreate, db: Session = Depends(get
         return {"error": str(e), "status_code": 400}
 
 #Obtener historial
-@app.get("/historiales/{user_id}", response_model=List[HistorialResponse])
+@router.get("/{user_id}", response_model=HistorialResponse)
 async def get_historial(user_id: int, db: Session = Depends(get_db)):
     historial = db.query(Historial).filter(Historial.ID_USUARIO == user_id).all()
     if not historial:
@@ -38,12 +39,13 @@ async def get_historial(user_id: int, db: Session = Depends(get_db)):
 
 
 # Añadir billete al historial - se llama en create_billete
-@app.post("/historiales/{user_id}/billete/", response_model=HistorialResponse)
-async def add_billete(user_id: int, historial: HistorialCreate, db: Session = Depends(get_db)):
-    db_historial = Historial(
-        ID_USUARIO=user_id,
-        ID_BILLETE=historial.ID_BILLETE
-    )
+@router.post("/{user_id}/billete/", response_model=HistorialResponse)
+async def add_billete(
+    user_id: int,
+    historial: HistorialCreate,   # espera { ID_USUARIO: int, ID_BILLETE: int }
+    db: Session = Depends(get_db)
+):
+    db_historial = Historial(ID_USUARIO=user_id, ID_BILLETE=historial.ID_BILLETE)
     try:
         db.add(db_historial)
         db.commit()
@@ -51,10 +53,10 @@ async def add_billete(user_id: int, historial: HistorialCreate, db: Session = De
         return db_historial
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
-        return {"error": str(e), "status_code": 400}
+        raise HTTPException(status_code=500, detail="Error al añadir al historial: " + str(e))
 
 #Eliminar historial - se llama en delete_user
-@app.delete("/historiales/{user_id}")
+@router.delete("/{user_id}")
 async def delete_historial(user_id: int, db: Session = Depends(get_db)): 
     if not db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first():
         raise HTTPException(status_code=404, detail="Usuario no encontrado")

@@ -12,7 +12,7 @@ from datetime import date
 
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
-app=FastAPI()
+#app=FastAPI()
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 #CRUD USUARIOS -------------------------------------------------------------------------------------------------------------------------------
@@ -71,7 +71,7 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         return {"error": str(e), "Error al registrar usuario:": 400}
 
 #Obtener id usuario - Comrpueba usuario
-@app.get("/usuarios/{user_id}", response_model=List[UsuarioResponse])
+@router.get("/usuarios/{user_id}", response_model=UsuarioResponse)
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
@@ -88,11 +88,12 @@ async def get_login(login_data: LoginRequest, db: Session = Depends(get_db)):
     # Verifica la contraseña
     if not pwd_context.verify(login_data.CONTRASEÑA, db_user.CONTRASEÑA):
         raise HTTPException(status_code=401, detail="Contraseña incorrecta")
+
     
-    return {"mensaje": "Inicio de sesión correcto", "usuario": db_user.ID_USUARIO}
+    return db_user
     
 #Editar perfil de usuario
-@app.put("/usuarios/{user_id}", response_model=UsuarioResponse)
+@router.put("/usuarios/{user_id}", response_model=UsuarioResponse)
 async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
@@ -117,7 +118,7 @@ async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depend
         return {"error": str(e), "status_code": 400}
         
 #Eliminar perfil de usuario
-@app.delete("/usuarios/{user_id}")
+@router.delete("/usuarios/{user_id}")
 async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:

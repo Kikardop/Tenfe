@@ -8,7 +8,7 @@ import ButtonEntrar from "./buttonEntrar";
 export default function Acceso({}) {
   const [dni, setDni] = useState("");
   const [contraseña, setContraseña] = useState("");
-
+ 
 
   return (
     <div className="formulario-acceso">
