@@ -3,14 +3,17 @@ const apiBaseUrl = config.apiBaseUrl;
 
 
 // 1. Obtener datos del usuario
-export const fetchUserData = async (idUsuario) => {
+export const get_user_data = async (idUsuario) => {
   const response = await fetch(`${apiBaseUrl}/usuarios/${idUsuario}`);
   return await response.json();
 };
 
 // 2. Obtener historial de billetes
-export const fetchHistorialBilletes = async (idUsuario) => {
+export const get_historial = async (idUsuario) => {
   const response = await fetch(`${apiBaseUrl}/historiales/${idUsuario}`);
+  if (!response.ok) {
+    throw new Error("No se encontró historial para el usuario " + idUsuario);
+  }
   return await response.json();
 };
 
@@ -101,7 +104,7 @@ export async function createBillete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO }) {
 
 
 //7. Añadir billete al historial
-export async function addHistorialBillete(userId, billeteId) {
+export async function addHistorialBillete(user, billeteId) {
   const resp = await fetch(
     `${apiBaseUrl}/historiales/${userId}/billete/`,
     {
@@ -118,8 +121,8 @@ export async function addHistorialBillete(userId, billeteId) {
 }
 
 //8. Obtener billetes de un usuario
-export async function getBilleteUsuario(billeteId) {
-  const resp = await fetch(`${apiBaseUrl}/billetes/${billeteId}`);
-  if (!resp.ok) throw new Error('No se pudon obtener el billete');
-  return resp.json();
-}
+export const get_billetes = async (historial_id) => {
+  const res = await fetch(`${apiBaseUrl}/historiales/${historial_id}`);
+  if (!res.ok) throw new Error("No hay historial");
+  return await res.json();            //List<BilleteResponse>
+};

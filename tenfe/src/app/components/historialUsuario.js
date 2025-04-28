@@ -4,7 +4,8 @@ import Billete from "./billete";
 
 
 export default function HistorialUsuario({ historial }) {
-  if (!Array.isArray(historial)) {
+
+  if (!Array.isArray(historial) || historial.length === 0) {
     return (
       <div className="rounded-xl shadow-md p-4 bg-gray-50 text-black">
         <h2 className="text-xl font-bold mb-4">Mis Viajes</h2>
@@ -18,7 +19,7 @@ export default function HistorialUsuario({ historial }) {
       <h2 className="text-xl font-bold mb-4">Mis Viajes</h2>
       <div className="flex flex-col gap-4">
         {historial.map((billete) => (
-          <Billete key={billete.id} billete={billete} />
+          <Billete key={billete.ID_BILLETE} billete={billete} />
         ))}
       </div>
     </div>

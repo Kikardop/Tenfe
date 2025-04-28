@@ -71,7 +71,7 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         return {"error": str(e), "Error al registrar usuario:": 400}
 
 #Obtener id usuario - Comrpueba usuario
-@router.get("/usuarios/{user_id}", response_model=UsuarioResponse)
+@router.get("/{user_id}", response_model=UsuarioResponse)
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
@@ -93,7 +93,7 @@ async def get_login(login_data: LoginRequest, db: Session = Depends(get_db)):
     return db_user
     
 #Editar perfil de usuario
-@router.put("/usuarios/{user_id}", response_model=UsuarioResponse)
+@router.put("/{user_id}", response_model=UsuarioResponse)
 async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
@@ -118,7 +118,7 @@ async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depend
         return {"error": str(e), "status_code": 400}
         
 #Eliminar perfil de usuario
-@router.delete("/usuarios/{user_id}")
+@router.delete("/{user_id}")
 async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:

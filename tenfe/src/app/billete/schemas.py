@@ -5,6 +5,7 @@ from pydantic import BaseModel
 #API FulREST de nuestro backend. 
 
 # Modelos Pydantic para Billetes 
+
 class BilleteBase(BaseModel):
     ID_USUARIO: int
     ID_VIAJE: int

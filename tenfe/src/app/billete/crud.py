@@ -34,6 +34,14 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         db.add(db_billete)
         db.commit()
         db.refresh(db_billete)
+
+        db_historial = Historial(
+            ID_USUARIO=db_billete.ID_USUARIO,
+            ID_BILLETE=db_billete.ID_BILLETE
+        )
+        db.add(db_historial)
+        db.commit()
+
         return db_billete
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
