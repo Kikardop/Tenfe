@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
+from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.usuario.models import Usuario
 from tenfe.src.app.historial.models import Historial
@@ -12,17 +13,16 @@ from datetime import date
 
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
-#app=FastAPI()
+
 # Password hashing
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 #CRUD USUARIOS -------------------------------------------------------------------------------------------------------------------------------
 
-router = APIRouter()
 
 #Registro de usuarios
 
 #Comprueba que los datos básicos son correctos
-@router.post("/validar")
+@app.post("/usuarios/validar")
 async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db)):
     if db.query(Usuario).filter(Usuario.EMAIL == datos.EMAIL).first():
         raise HTTPException(status_code=400, detail="El email ya está registrado.")
@@ -39,7 +39,7 @@ async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db
 
 
 #Añade los datos comprobados y la contraseña
-@router.post("/", response_model=UsuarioResponse)
+@app.post("/usuarios", response_model=UsuarioResponse)
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
     db_user_email = db.query(Usuario).filter(Usuario.EMAIL == user.EMAIL).first()
     if db_user_email:
@@ -71,7 +71,7 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         return {"error": str(e), "Error al registrar usuario:": 400}
 
 #Obtener id usuario - Comrpueba usuario
-@router.get("/{user_id}", response_model=UsuarioResponse)
+@app.get("/usuarios/{user_id}", response_model=UsuarioResponse)
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
@@ -79,7 +79,7 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     return db_user
 
 #Inicio de sesión - Comprueba usuario y contraseña
-@router.post("/login")
+@app.post("/usuarios/login")
 async def get_login(login_data: LoginRequest, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.DNI == login_data.DNI).first()
     if not db_user:
@@ -93,7 +93,7 @@ async def get_login(login_data: LoginRequest, db: Session = Depends(get_db)):
     return db_user
     
 #Editar perfil de usuario
-@router.put("/{user_id}", response_model=UsuarioResponse)
+@app.put("/usuarios/{user_id}", response_model=UsuarioResponse)
 async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
@@ -118,7 +118,7 @@ async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depend
         return {"error": str(e), "status_code": 400}
         
 #Eliminar perfil de usuario
-@router.delete("/{user_id}")
+@app.delete("/usuarios/{user_id}")
 async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:

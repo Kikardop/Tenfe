@@ -1,19 +1,20 @@
 from typing import List
-from fastapi import FastAPI,  Depends
+from fastapi import FastAPI,  Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
+from fastapiFolder.main import app
 from fastapiFolder.database import get_db
-from models import Tren
-from schemas import TrenCreate, TrenResponse
+from tenfe.src.app.tren.models import Tren
+from tenfe.src.app.tren.schemas import TrenCreate, TrenResponse
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. from sqlalchemy.orm import Session
-app=FastAPI()
 
-@app.get("/trenes/", response_model=List[TrenResponse])
+
+@app.get("/trenes/{matricula}", response_model=TrenResponse)
 async def get_tren(matricula: str, db: Session = Depends(get_db)):
     return db.query(Tren).filter(Tren.MATRICULA == matricula).first()
 
-@app.post("/trenes/", response_model=TrenResponse)
+@app.post("/trenes", response_model=TrenResponse)
 async def create_tren(tren: TrenCreate,db: Session = Depends(get_db)):
     db_tren = Tren(
         MATRICULA=tren.MATRICULA,
@@ -28,4 +29,8 @@ async def create_tren(tren: TrenCreate,db: Session = Depends(get_db)):
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
         return {"error": str(e), "status_code": 400}
+
+@app.get("/trenes", response_model=List[TrenResponse])
+async def list_trenes(db: Session = Depends(get_db)):
+    return db.query(Tren).all()
     

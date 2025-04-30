@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { createBillete, addHistorialBillete } from "@/app/api";
+import { create_billete, add_Historial_billete } from "@/app/api";
 
 export default function ButtonAceptar({ billete }) {
   const router = useRouter();
@@ -14,7 +14,7 @@ export default function ButtonAceptar({ billete }) {
       }
 
       // 1) Crear el billete en el backend
-      const newBillete = await createBillete({
+      const newBillete = await create_billete({
         ID_USUARIO: userId,
         ID_VIAJE:   billete.ID_VIAJE,
         VAGON:      billete.vagon,
@@ -23,7 +23,7 @@ export default function ButtonAceptar({ billete }) {
       });
 
       // 2) Añadir ese billete al historial
-      await addHistorialBillete(userId, newBillete.ID_BILLETE);
+      await add_Historial_billete(userId, newBillete.ID_BILLETE);
 
       alert("¡Reserva confirmada!");
       router.push("/vistas/pagina_principal");

@@ -1,12 +1,14 @@
 from typing import List
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
+from fastapiFolder.main import app
 from fastapiFolder.database import get_db
-from models import  Estacion
-from schemas import EstacionCreate, EstacionResponse
+from tenfe.src.app.estacion.models import  Estacion
+from tenfe.src.app.estacion.schemas import EstacionCreate, EstacionResponse
 
-app = FastAPI()
+
+
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 
 

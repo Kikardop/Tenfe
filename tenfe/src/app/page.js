@@ -1,4 +1,3 @@
-import Footer from './components/footer';
 import Carrusel from './components/carrusel';
 import Link from "next/link";
 
@@ -20,4 +19,3 @@ export default function Home() {
     </main>
   );
 }
-

@@ -7,7 +7,7 @@ from tenfe.src.app.tren.models import Tren
 class Viaje(Base):
     __tablename__ = "VIAJE"
 
-    ID_VIAJE = Column(Integer, primary_key=True, autoincrement=True)
+    ID_VIAJE       = Column(Integer, primary_key=True, autoincrement=True)
     ORIGEN  = Column(String, ForeignKey(Estacion.NOMBRE), nullable=False)
     DESTINO = Column(String, ForeignKey(Estacion.NOMBRE), nullable=False)
     HORA = Column(String(5), nullable=False)
