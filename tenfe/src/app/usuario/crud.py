@@ -5,7 +5,7 @@ from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.usuario.models import Usuario
 from tenfe.src.app.historial.models import Historial
-from tenfe.src.app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, LoginRequest
+from tenfe.src.app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, UsuarioLoginRequest, UsuarioLoginResponse
 from passlib.context import CryptContext
 from typing import List
 from datetime import date
@@ -79,18 +79,24 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
     return db_user
 
 #Inicio de sesión - Comprueba usuario y contraseña
-@app.post("/usuarios/login")
-async def get_login(login_data: LoginRequest, db: Session = Depends(get_db)):
-    db_user = db.query(Usuario).filter(Usuario.DNI == login_data.DNI).first()
-    if not db_user:
-        raise HTTPException(status_code=401, detail="Usuario no encontrado")    
-    
-    # Verifica la contraseña
-    if not pwd_context.verify(login_data.CONTRASEÑA, db_user.CONTRASEÑA):
-        raise HTTPException(status_code=401, detail="Contraseña incorrecta")
+@app.post("/usuarios/login", response_model=UsuarioLoginResponse)
+async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
+    user = db.query(Usuario).filter(Usuario.DNI == data.DNI).first()
+    if not user or not pwd_context.verify(data.CONTRASEÑA, user.CONTRASEÑA):
+        raise HTTPException(401, "DNI o contraseña incorrectos")
 
-    
-    return db_user
+    return UsuarioLoginResponse(
+        tipo="usuario",
+        ID_USUARIO=user.ID_USUARIO,
+        EMAIL=user.EMAIL,
+        NOMBRE=user.NOMBRE,
+        APELLIDOS=user.APELLIDOS,
+        DNI=user.DNI,
+        TELEFONO=user.TELEFONO,
+        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
+        PAIS=user.PAIS,
+        CODIGO_POSTAL=user.CODIGO_POSTAL
+    )
     
 #Editar perfil de usuario
 @app.put("/usuarios/{user_id}", response_model=UsuarioResponse)

@@ -1,7 +1,15 @@
+"use client";
 import Carrusel from './components/carrusel';
 import Link from "next/link";
+import React, { useEffect } from "react";
 
 export default function Home() {
+  useEffect(() => {
+    sessionStorage.removeItem("tipo");
+  }, []);
+
+  console.log(sessionStorage.getItem("tipo"))
+
   return (
     <main className="flex min-h-screen flex-col p-4 bg-gray-100">
       {/* Contenedor principal con fondo gris claro */}

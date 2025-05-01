@@ -1,62 +1,7 @@
-/*"use client";
-import { useRouter } from "next/navigation";
-import { create_usuario } from "@/app/api.js"; 
-
-export default function ButtonRegistrar({
-  NOMBRE,
-  APELLIDOS,
-  DNI,
-  EMAIL,
-  TELEFONO,
-  FECHA_NACIMIENTO,
-  PAIS,
-  CODIGO_POSTAL,
-}) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const handleRegistro = async () => {
-    // Recopila los datos del formulario con las contraseñas
-    const datosRegistro = {
-      NOMBRE,
-      APELLIDOS,
-      DNI,
-      EMAIL,
-      TELEFONO,
-      FECHA_NACIMIENTO,
-      PAIS,
-      CODIGO_POSTAL,
-      CONTRASEÑA: password,
-    };
-
-    try {
-      // Llama a la API para registrar al usuario
-      const resultado = await create_usuario(datosRegistro);
-
-      if (resultado) {
-        alert("Usuario registrado con éxito");
-        router.push("./vistas/pagina_principal");
-      } else {
-        alert("Hubo un error al registrar al usuario.");
-      }
-    } catch (error) {
-      console.error("Error al registrar el usuario:", error);
-      alert("Ocurrió un error, por favor intenta de nuevo.");
-    }
-  };
-
-  return (
-    <button className="button-registrar" onClick={handleRegistro}>
-      Registrar
-    </button>
-  );
-}*/
 
 "use client";
 import { useRouter } from "next/navigation";
-import { create_usuario } from "@/app/api.js"; 
+import { create_usuario, create_administrador } from "@/app/api.js"; 
 import React from 'react';
 
 export default function ButtonRegistrar({
@@ -92,17 +37,40 @@ export default function ButtonRegistrar({
     };
 
     try {
-      const resultado = await create_usuario(datosRegistro);
-      if (resultado) {
-        alert("Usuario registrado con éxito");
-        router.push("/vistas/pagina_principal");
+
+      const tipo = sessionStorage.getItem("tipo");
+
+      console.log("Tipo de usuario:", tipo);
+      
+      let resultado;
+      if (tipo === "administrador") {
+        resultado = await create_administrador(datosRegistro);
       } else {
-        alert("Hubo un error al registrar el usuario.");
+        resultado = await create_usuario(datosRegistro);
+      }
+
+
+      if (resultado) {
+        alert(
+          tipo === "administrador"
+            ? "Administrador registrado con éxito"
+            : "Usuario registrado con éxito"
+        );
+
+
+        if (tipo === "administrador") {
+          router.push("/vistas/formulario_viaje");
+        } else {
+          router.push("/vistas/pagina_principal");
+        }
+      } else {
+        alert("Hubo un error al registrar.");
       }
     } catch (error) {
-      console.error("Error al registrar el usuario:", error);
-      alert("Ocurrió un error, por favor intenta de nuevo.");
+      console.error("Error al registrar:", error);
+      alert("Ocurrió un error: " + error.message);
     }
+
   };
 
   return (

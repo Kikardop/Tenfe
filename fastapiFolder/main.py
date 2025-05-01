@@ -37,3 +37,4 @@ import tenfe.src.app.historial.crud
 import tenfe.src.app.billete.crud
 import tenfe.src.app.estacion.crud
 import tenfe.src.app.tren.crud
+import tenfe.src.app.administrador.crud

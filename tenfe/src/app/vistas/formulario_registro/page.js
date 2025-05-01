@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from "next/navigation";
-import { comprobar_datos_basicos } from "@/app/api"; 
+import { comprobar_datos_basicos_usuarios, comprobar_datos_basicos_administrador } from "@/app/api"; 
 
 export default function Home() {
     const router = useRouter();
@@ -18,15 +18,27 @@ export default function Home() {
     const handleSiguiente = async () => {
       try {
         console.log("Datos del formulario:", formData);
+  
+        const tipo = sessionStorage.getItem("tipo") === "administrador"
+          ? "administrador"
+          : "usuario";
 
-        const valido = await comprobar_datos_basicos(formData);
+        console.log("Tipo de usuario:", tipo);
+  
+        let valido;
+        if (tipo === "administrador") {
+          console.log("Validando como ADMIN...");
+          valido = await comprobar_datos_basicos_administrador(formData);
+        } else {
+          console.log("Validando como USUARIO...");
+          valido = await comprobar_datos_basicos_usuarios(formData);
+        }
+  
         if (valido) {
           console.log("Datos básicos válidos:", valido);
-          console.log("Redirigiendo a /vistas/registro_contrasenia");
-
-          const queryParams = new URLSearchParams(formData).toString();
-          router.push(`/vistas/registro_contrasenia?${queryParams}`);
-
+          router.push(
+            `/vistas/registro_contrasenia?${new URLSearchParams(formData)}`
+          );
         }
       } catch (error) {
         console.error("Error al comprobar los datos:", error.message);

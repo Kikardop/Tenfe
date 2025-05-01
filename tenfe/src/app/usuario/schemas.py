@@ -1,6 +1,7 @@
 from datetime import date
-from pydantic import BaseModel, EmailStr, validator # type: ignore
+from pydantic import BaseModel, EmailStr, validator 
 import re
+from typing import Literal
 
 #Aquí implementamos los diferentes Objetos de Transferencia de 
 #Datos (Data Transfer Objects - DTOs) de nuestra aplicación, es decir, la 
@@ -50,6 +51,10 @@ class UsuarioCreate(UsuarioBase):
 class UsuarioResponse(UsuarioBase):
     ID_USUARIO: int
 
-class LoginRequest(BaseModel):
+class UsuarioLoginRequest(BaseModel):
     DNI: str
     CONTRASEÑA: str
+
+class UsuarioLoginResponse(UsuarioResponse):
+    tipo: Literal["usuario"]
+

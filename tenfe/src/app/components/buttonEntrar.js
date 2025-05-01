@@ -1,50 +1,47 @@
 "use client";
 
-import "../globals.css";
 import { useRouter } from "next/navigation";
+import { login_admin, login_usuario } from "@/app/api";
 
 export default function ButtonEntrar({ dni, contraseña }) {
   const router = useRouter();
-  
+
   const onClick = async () => {
     try {
-      console.log("Enviando:",{
-        DNI:dni,
-        CONTRASEÑA:contraseña
-      });
-      const response = await fetch("http://localhost:8000/usuarios/login", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          DNI: dni,            
-          CONTRASEÑA: contraseña    
-        })
-      });
+      // comprobar si es admin
+      const adminData = await login_admin(dni, contraseña);
+      console.log("Admin autenticado:", adminData);
 
-      if (response.ok) {
-        const userData = await response.json();
-        console.log("Usuario encontrado:", userData);
-        alert("Inicio de sesión exitoso. User ID: " + userData.ID_USUARIO);
+      sessionStorage.setItem("tipo", "administrador");
+      sessionStorage.setItem("usuario_id", adminData.ID_ADMIN);
+      sessionStorage.setItem("nombre", adminData.NOMBRE);
 
-        sessionStorage.setItem("usuario_id", userData.ID_USUARIO);
-        sessionStorage.setItem("nombre", userData.NOMBRE);
+      router.push("/vistas/opcion_admin");
+      return;
+    } catch (adminErr) {
+      console.log("No es admin, pruebo como usuario...");
+    }
 
-        router.push("/vistas/pagina_principal");
-      } else {
-        const errorData = await response.json();
-        console.error("Error:", errorData);
-        alert("Usuario no encontrado o contraseña incorrecta");
-      }
-    } catch (error) {
-      console.error("Error al conectarse con la API:", error);
-      alert("Error de red al intentar iniciar sesión");
+    try {
+      // comprobar si es usuario
+      const userData = await login_usuario(dni, contraseña);
+      console.log("Usuario autenticado:", userData);
+
+      sessionStorage.setItem("tipo", "usuario");
+      sessionStorage.setItem("usuario_id", userData.ID_USUARIO);
+      sessionStorage.setItem("nombre", userData.NOMBRE);
+
+      router.push("/vistas/pagina_principal");
+    } catch (userErr) {
+      console.error("Login fallido:", userErr);
+      alert("DNI o contraseña incorrectos");
     }
   };
 
   return (
-    <button className="button-aceptar" onClick={onClick}>
+    <button 
+     className="bg-blue-500 text-white py-3 px-5 rounded font-medium"
+     onClick={onClick}>
       ENTRAR
     </button>
   );

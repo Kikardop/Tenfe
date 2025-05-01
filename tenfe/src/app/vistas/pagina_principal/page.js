@@ -10,6 +10,7 @@ export default function Home() {
   const [userData, setUserData] = useState(null);
   const [historial, setHistorial] = useState([]);
   const [idUsuario, setIdUsuario] = useState(null);
+  
 
     // 1) Al montar el componente, leemos el ID de sessionStorage
     useEffect(() => {
