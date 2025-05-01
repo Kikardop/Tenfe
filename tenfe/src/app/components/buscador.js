@@ -9,6 +9,7 @@ export default function Buscador() {
   const [origen, setOrigen] = useState("");
   const [destino, setDestino] = useState("");
   const [fecha, setFecha] = useState("");
+  const [fechaVuelta, setFechaVuelta] = useState("");
   const [tipoViaje, setTipoViaje] = useState("soloIda");
 
 
@@ -21,9 +22,9 @@ export default function Buscador() {
       <div className="flex gap-4 mb-3">
         <input type="date" value={fecha} className="flex-1 border border-gray-300 rounded p-3 h-12 text-gray-700" onChange={(e) => setFecha(e.target.value)} />
         {tipoViaje === "idaVuelta" && (
-          <input type="date" className="flex-1 border border-gray-300 rounded p-3 h-12 text-gray-700" />
+          <input type="date" value={fechaVuelta} className="flex-1 border border-gray-300 rounded p-3 h-12 text-gray-700" onChange={(e) => setFechaVuelta(e.target.value)} />
         )}
-        <ButtonBuscar origen={origen} destino={destino} fecha={fecha} tipoViaje={tipoViaje} />
+        <ButtonBuscar origen={origen} destino={destino} fecha={fecha} tipoViaje={tipoViaje} fechaVuelta={fechaVuelta} />
       </div>
       <div className="text-gray-700">
         <label className="mr-2 inline-flex items-center gap-1">

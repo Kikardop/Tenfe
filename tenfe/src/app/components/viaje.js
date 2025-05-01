@@ -1,14 +1,17 @@
 export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccionado }) {
   const { ID_VIAJE, ORIGEN, DESTINO, FECHA, PRECIO, HORA } = viaje;
 
+  const isVuelta =
+    typeof window !== "undefined" &&
+    window.location.pathname.includes("reserva_viajes") &&
+    document.querySelector("button.border-gray-800:last-child")
+
   return (
     <div
       className={`
         w-full                      /* ocupa el 100% */
         border rounded-lg p-4 mb-4 flex items-center justify-between shadow-md
-        ${viajeSeleccionado === ID_VIAJE
-          ? "bg-blue-50 border-blue-500"
-          : "bg-white border-gray-300"}
+        ${viajeSeleccionado === ID_VIAJE ? "bg-blue-50 border-blue-500" : "bg-white border-gray-300"}
       `}
     >
       {/* Información del viaje */}
@@ -19,8 +22,12 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
           <p className="font-bold text-black">{DESTINO}</p>
         </div>
         <div className="flex gap-4 text-sm text-gray-600">
-          <p><strong>Hora Salida:</strong> {HORA}</p>
-          <p><strong>Fecha:</strong> {FECHA}</p>
+          <p>
+            <strong>Hora Salida:</strong> {HORA}
+          </p>
+          <p>
+            <strong>Fecha:</strong> {FECHA}
+          </p>
         </div>
       </div>
 
@@ -35,19 +42,22 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
               value={ID_VIAJE}
               checked={viajeSeleccionado === ID_VIAJE}
               onChange={() => {
-                setViajeSeleccionado(ID_VIAJE);
-                sessionStorage.setItem("viajeSeleccionado", JSON.stringify(viaje));
+                setViajeSeleccionado(ID_VIAJE)
+                // Guardar en sessionStorage según si es viaje de ida o vuelta
+                if (isVuelta) {
+                  sessionStorage.setItem("viajeVueltaSeleccionado", JSON.stringify(viaje))
+                } else {
+                  sessionStorage.setItem("viajeSeleccionado", JSON.stringify(viaje))
+                }
               }}
             />
             Seleccionar
           </label>
         )}
         {mode === "admin" && (
-          <button className="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600">
-            Eliminar
-          </button>
+          <button className="bg-red-500 text-white py-2 px-4 rounded hover:bg-red-600">Eliminar</button>
         )}
       </div>
     </div>
-  );
+  )
 }

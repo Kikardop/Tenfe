@@ -7,19 +7,37 @@ export default function ButtonSiguiente({ tipoViaje }) {
   const router = useRouter();
 
   const handleClick = () => {
-    const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado");
+   // Para viajes de ida
+   if (tipoViaje === "soloIda") {
+    const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado")
 
     if (!viajeSeleccionado) {
-      alert("Debes seleccionar un viaje antes de continuar.");
-      return;
+      alert("Debes seleccionar un viaje antes de continuar.")
+      return
     }
-    
-    if (tipoViaje === "soloIda") {
-      router.push("/vistas/confirmacion_reserva"); // Redirige a la vista de confirmación
-    } else if (tipoViaje === "idaVuelta") {
-      router.push("/vistas/reserva_viajes"); // Redirige a la vista de viajes disponibles
+
+    router.push("/vistas/confirmacion_reserva")
+  }
+  // Para viajes de ida y vuelta
+  else if (tipoViaje === "idaVuelta") {
+    const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado")
+    const viajeVueltaSeleccionado = sessionStorage.getItem("viajeVueltaSeleccionado")
+
+    // Si estamos en la pestaña de ida y no hay viaje seleccionado
+    if (!viajeSeleccionado) {
+      alert("Debes seleccionar un viaje de ida antes de continuar.")
+      return
     }
-  };
+
+    // Si estamos en la pestaña de vuelta y no hay viaje de vuelta seleccionado
+    if (!viajeVueltaSeleccionado) {
+      alert("Debes seleccionar un viaje de vuelta antes de continuar.")
+      return
+    }
+
+    router.push("/vistas/confirmacion_reserva")
+  }
+};
   
   return (
         <button className="button-aceptar" onClick={handleClick}>
