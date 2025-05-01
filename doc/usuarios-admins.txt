@@ -11,3 +11,4 @@ ADMINISTRADORES
 1. 12345678A 'admin admin'
 2. 77001122Z 'contrasenia'
 3. 26543210Q '1234'
+4. 752415264 'alguna'

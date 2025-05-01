@@ -8,6 +8,7 @@ from fastapiFolder.database import get_db
 from tenfe.src.app.administrador.models import Administrador
 from tenfe.src.app.administrador.schemas import AdministradorCreate, AdministradorResponse, AdministradorLoginRequest, AdministradorLoginResponse, AdministradorBase
 import re
+from datetime import date
 
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. 

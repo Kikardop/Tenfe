@@ -59,7 +59,7 @@ export default function ButtonRegistrar({
 
 
         if (tipo === "administrador") {
-          router.push("/vistas/formulario_viaje");
+          router.push("/vistas/opcion_admin");
         } else {
           router.push("/vistas/pagina_principal");
         }

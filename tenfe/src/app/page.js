@@ -8,7 +8,7 @@ export default function Home() {
     sessionStorage.removeItem("tipo");
   }, []);
 
-  console.log(sessionStorage.getItem("tipo"))
+  console.log("Tipo de usuario", sessionStorage.getItem("tipo"))
 
   return (
     <main className="flex min-h-screen flex-col p-4 bg-gray-100">
