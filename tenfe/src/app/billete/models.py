@@ -20,3 +20,4 @@ class Billete(Base):
     usuario      = relationship("Usuario", back_populates="billete")
     viaje        = relationship("Viaje",   back_populates="billete")
     historial    = relationship("Historial", back_populates="billetes")
+

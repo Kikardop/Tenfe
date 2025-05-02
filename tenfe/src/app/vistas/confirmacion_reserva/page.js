@@ -22,8 +22,8 @@ export default function ConfirmacionReserva() {
         fecha: viaje.FECHA,
         hora: viaje.HORA,
         precio: viaje.PRECIO,
-        vagon: randomVagon(),
-        asiento: randomAsiento(),
+        VAGON: randomVagon(),
+        ASIENTO: randomAsiento(),
         idCarnet: Number(userId),
         imagen: "/logo_mastenfe.jpeg",
       });

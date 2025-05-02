@@ -9,6 +9,7 @@ from pydantic import BaseModel
 class BilleteBase(BaseModel):
     ID_USUARIO: int
     ID_VIAJE: int
+    IH_ISTORIAL: int
     VAGON: int
     ASIENTO: int
     ESTADO: str  # disponible, reservado, cancelado

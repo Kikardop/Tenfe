@@ -7,8 +7,8 @@ from tenfe.src.app.usuario.models import Usuario
 class Historial(Base):
     __tablename__ = "HISTORIAL"
 
-    ID_HISTORIAL = Column(Integer, primary_key=True, autoincrement=True)
-    ID_USUARIO   = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), nullable=False, unique=True)
+    ID_HISTORIAL   = Column(Integer, primary_key=True, autoincrement=True)
+    ID_USUARIO     = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
 
     # Relación inversa: cada Historial apunta a su Usuario
     usuario = relationship(
@@ -16,9 +16,7 @@ class Historial(Base):
         back_populates="historial"
     )
 
-    # Relación 1:N con Billete
     billetes = relationship(
         "Billete",
         back_populates="historial",
-        cascade="all, delete-orphan"
     )

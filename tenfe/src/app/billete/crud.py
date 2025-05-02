@@ -1,7 +1,8 @@
-from fastapiFolder.main import app
+
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
+from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.billete.models import  Billete
 from tenfe.src.app.billete.schemas import BilleteCreate, BilleteResponse
@@ -23,25 +24,25 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
     if not db.query(Usuario).filter(Usuario.ID_USUARIO == billete.ID_USUARIO).first():
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
+    historial = db.query(Historial)\
+             .filter(Historial.ID_USUARIO == billete.ID_USUARIO)\
+             .first()
+    if not historial:
+        raise HTTPException(404, "No hay historial para este usuario")
+    
     db_billete = Billete(
-        ID_USUARIO=billete.ID_USUARIO,
-        ID_VIAJE=billete.ID_VIAJE,
-        VAGON=billete.VAGON,
-        ASIENTO=billete.ASIENTO,
-        ESTADO=billete.ESTADO
+        ID_USUARIO   = billete.ID_USUARIO,
+        ID_VIAJE     = billete.ID_VIAJE,
+        ID_HISTORIAL = historial.ID_HISTORIAL,
+        VAGON        = billete.VAGON,
+        ASIENTO      = billete.ASIENTO,
+        ESTADO       = billete.ESTADO,
     )
 
     try:
         db.add(db_billete)
         db.commit()
         db.refresh(db_billete)
-
-        db_historial = Historial(
-            ID_USUARIO=db_billete.ID_USUARIO,
-            ID_BILLETE=db_billete.ID_BILLETE
-        )
-        db.add(db_historial)
-        db.commit()
 
         return db_billete
     except sqlalchemy.exc.SQLAlchemyError as e:

@@ -65,6 +65,13 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
+
+        #Se crea el historial del usuario
+        db_hist = Historial(ID_USUARIO=db_usuario.ID_USUARIO)
+        db.add(db_hist)
+        db.commit()
+        db.refresh(db_hist)
+
         return db_user
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()

@@ -154,22 +154,19 @@ export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO }) {
 }
 
 
-//7. Añadir billete al historial
-export async function add_Historial_billete(userId, billeteId) {
-  const resp = await fetch(
-    `${apiBaseUrl}/historiales/${userId}/billete/`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        ID_USUARIO: Number(userId),
-        ID_BILLETE: billeteId
-      })
-    }
-  );
-  if (!resp.ok) throw new Error('No se pudo añadir al historial');
-  return resp.json();
+//7. Obtener historial de un usuario
+export async function get_historial(idUsuario) {
+  const resp = await fetch(`${apiBaseUrl}/${idUsuario}/historial`, {
+    method: 'GET',
+    headers: { 'Content-Type': 'application/json' }
+  });
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err.detail || 'Error al obtener el historial');
+  }
+  return await resp.json();
 }
+
 
 //8. Obtener billetes de un usuario
 export async function get_billete_usuario(billeteId) {

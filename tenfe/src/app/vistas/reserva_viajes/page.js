@@ -168,14 +168,14 @@ function ReservaViajes() {
           <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center mr-2">
             <span className="text-white text-xs">&#x1F4CD;</span>
           </div>
-          <span className="text-gray-600">Origen: </span>
+          <span className="text-black">Origen: </span>
           <span className="font-medium ml-1">{activeTab === "ida" ? origen : destino}</span>
         </div>
         <div className="flex items-center">
           <div className="w-6 h-6 rounded-full bg-gray-500 flex items-center justify-center mr-2">
             <span className="text-white text-xs">&#x1F4CD;</span>
           </div>
-          <span className="text-gray-600">Destino: </span>
+          <span className="text-black">Destino: </span>
           <span className="font-medium ml-1">{activeTab === "ida" ? destino : origen}</span>
         </div>
       </div>

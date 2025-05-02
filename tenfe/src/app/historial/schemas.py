@@ -10,7 +10,6 @@ class HistorialCreate(HistorialBase):
 
 class HistorialResponse(HistorialBase):
     ID_HISTORIAL: int
-    billetes:     list[BilleteResponse]    # anidamos la lista de billetes
 
     class Config:
         orm_mode = True
