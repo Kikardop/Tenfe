@@ -21,4 +21,3 @@ class Usuario(Base):
 
     # Relationships
     billete = relationship("Billete", back_populates="usuario")
-    historial = relationship("Historial", back_populates="usuario")

@@ -1,4 +1,5 @@
 
+from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
@@ -8,7 +9,7 @@ from tenfe.src.app.billete.models import  Billete
 from tenfe.src.app.billete.schemas import BilleteCreate, BilleteResponse
 from tenfe.src.app.viaje.models import Viaje
 from tenfe.src.app.usuario.models import Usuario
-from tenfe.src.app.historial.models import Historial
+
 
 
 
@@ -24,19 +25,14 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
     if not db.query(Usuario).filter(Usuario.ID_USUARIO == billete.ID_USUARIO).first():
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
-    historial = db.query(Historial)\
-             .filter(Historial.ID_USUARIO == billete.ID_USUARIO)\
-             .first()
-    if not historial:
-        raise HTTPException(404, "No hay historial para este usuario")
-    
     db_billete = Billete(
-        ID_USUARIO   = billete.ID_USUARIO,
-        ID_VIAJE     = billete.ID_VIAJE,
-        ID_HISTORIAL = historial.ID_HISTORIAL,
-        VAGON        = billete.VAGON,
-        ASIENTO      = billete.ASIENTO,
-        ESTADO       = billete.ESTADO,
+        ID_TICKET=str(uuid4()),
+        ID_USUARIO=billete.ID_USUARIO,
+        ID_VIAJE=billete.ID_VIAJE,
+        VAGON=billete.VAGON,
+        ASIENTO=billete.ASIENTO,
+        PRECIO_PAGADO=billete.PRECIO_PAGADO,
+        ESTADO=billete.ESTADO
     )
 
     try:
@@ -50,21 +46,14 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
 
 
-@app.put("/billetes/{billete_id}", response_model=BilleteResponse)
-async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depends(get_db)):
-    db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
+@app.put("/billetes/{id_ticket}/estado", response_model=BilleteResponse)
+async def update_billete_estado(id_ticket: str, estado: Billete.ESTADO, db: Session = Depends(get_db)):
+    
+    db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
     if not db_billete:
         raise HTTPException(status_code=404, detail="Billete no encontrado")
-    db_viaje_actual = db.query(Viaje).filter(Viaje.ID_VIAJE == db_billete.ID_VIAJE).first()
-    if not db_viaje_actual:
-        raise HTTPException(status_code=404, detail="El viaje actual no existe.")
-    
-    db_viaje_nuevo = db.query(Viaje).filter(Viaje.ID_VIAJE == new_id_viaje).first()
-    if not db_viaje_nuevo:
-        raise HTTPException(status_code=404, detail="El nuevo viaje no existe.")
-    
+    db_billete.ESTADO = estado
 
-    db_billete.ID_VIAJE = new_id_viaje
     try:
         db.commit()
         db.refresh(db_billete)
@@ -72,36 +61,37 @@ async def update_billete(billete_id: int, new_id_viaje: int, db: Session = Depen
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
         return {"error": str(e), "status_code": 400}
+    
 
-@app.delete("/billetes/{billete_id}")
-async def eliminar_billete(billete_id: int, db: Session = Depends(get_db)):
-    db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
+@app.delete("/billetes/{id_ticket}")
+async def delete_billete(id_ticket: str, db: Session = Depends(get_db)):
+   
+    db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
     if not db_billete:
         raise HTTPException(status_code=404, detail="Billete no encontrado")
+    
     try:
         db.delete(db_billete)
         db.commit()
-        return {"message": f"Billete con ID {billete_id} eliminado correctamente"}
-    except sqlalchemy.exc.SQLAlchemyError as e:
-        db.rollback()
-        return {"error": str(e), "status_code": 400}
-    
-@app.delete("/billetes/{billete_id}")
-async def cancelar_billete(billete_id: int, db: Session = Depends(get_db)):
-    db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
-    if not db_billete:
-        raise HTTPException(status_code=404, detail="Billete no encontrado")
-    db_billete.ESTADO = "CANCELADO"
-    try:
-        db.commit()
-        return {"message": f"Billete con ID {billete_id} cancelado correctamente"}
+        return {"message": f"Billete con ID {id_ticket} eliminado correctamente"}
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
         return {"error": str(e), "status_code": 400}
 
-@app.get("/billetes/{billete_id}", response_model=BilleteResponse)
-async def get_billete(billete_id: int, db: Session = Depends(get_db)):
-    db_billete = db.query(Billete).filter(Billete.ID_BILLETE == billete_id).first()
+
+
+@app.get("/billetes/{id_ticket}", response_model=BilleteResponse)
+async def get_billete(id_ticket: str, db: Session = Depends(get_db)):
+    db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
     if not db_billete:
         raise HTTPException(status_code=404, detail="Billete no encontrado")
     return db_billete
+    
+
+@app.get("/usuarios/{id_usuario}/billetes", response_model=list[BilleteResponse])
+async def get_billetes_por_usuario(id_usuario: int, db: Session = Depends(get_db)):
+    db_billetes = db.query(Billete).filter(Billete.ID_USUARIO == id_usuario).all()
+    if not db_billetes:
+        raise HTTPException(status_code=404, detail="No se encontraron billetes para este usuario")
+    return db_billetes
+    

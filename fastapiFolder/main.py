@@ -33,7 +33,6 @@ def read_root():
 # Incluir las rutas del CRUD
 import tenfe.src.app.usuario.crud
 import tenfe.src.app.viaje.crud
-import tenfe.src.app.historial.crud
 import tenfe.src.app.billete.crud
 import tenfe.src.app.estacion.crud
 import tenfe.src.app.tren.crud

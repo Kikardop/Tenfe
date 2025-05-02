@@ -1,3 +1,5 @@
+from datetime import date
+from typing import Literal
 from pydantic import BaseModel
 #Aquí implementamos los diferentes Objetos de Transferencia de 
 #Datos (Data Transfer Objects - DTOs) de nuestra aplicación, es decir, la 
@@ -9,10 +11,11 @@ from pydantic import BaseModel
 class BilleteBase(BaseModel):
     ID_USUARIO: int
     ID_VIAJE: int
-    IH_ISTORIAL: int
     VAGON: int
     ASIENTO: int
-    ESTADO: str  # disponible, reservado, cancelado
+    FECHA_COMPRA: date
+    PRECIO_PAGADO: float
+    ESTADO: Literal['CONFIRMADO', 'CANCELADO', 'DEVUELTO']
 
     class Config:
         orm_mode = True
@@ -21,4 +24,4 @@ class BilleteCreate(BilleteBase):
     pass
 
 class BilleteResponse(BilleteBase):
-    ID_BILLETE: int
+    ID_TICKET: str

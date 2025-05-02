@@ -4,7 +4,6 @@ from sqlalchemy.orm import Session
 from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.usuario.models import Usuario
-from tenfe.src.app.historial.models import Historial
 from tenfe.src.app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, UsuarioLoginRequest, UsuarioLoginResponse
 from passlib.context import CryptContext
 from typing import List
@@ -65,13 +64,6 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         db.add(db_user)
         db.commit()
         db.refresh(db_user)
-
-        #Se crea el historial del usuario
-        db_hist = Historial(ID_USUARIO=db_usuario.ID_USUARIO)
-        db.add(db_hist)
-        db.commit()
-        db.refresh(db_hist)
-
         return db_user
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
@@ -138,9 +130,6 @@ async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
     try:
-        db_historial = db.query(Historial).filter(Historial.ID_USUARIO == user_id).all()
-        for historial in db_historial:
-            db.delete(historial)
 
         db.delete(db_user)
         db.commit()
