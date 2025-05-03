@@ -12,8 +12,8 @@ class Billete(Base):
     __tablename__ = "BILLETE" 
 
     ID_TICKET = Column(String(36), default=lambda: str(uuid.uuid4()), nullable=False)
-    ID_USUARIO   = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), nullable=False)
-    ID_VIAJE     = Column(Integer, ForeignKey("VIAJE.ID_VIAJE"), nullable=False)
+    ID_USUARIO   = Column(Integer, ForeignKey("USUARIO.ID_USUARIO"), primary_key=True, nullable=False)
+    ID_VIAJE     = Column(Integer, ForeignKey("VIAJE.ID_VIAJE"), primary_key=True, nullable=False)
     VAGON        = Column(Integer, nullable=False)
     ASIENTO      = Column(Integer, nullable=False)
     FECHA_COMPRA     = Column(Date, default=datetime.utcnow, nullable=False)

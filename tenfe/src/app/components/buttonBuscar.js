@@ -20,30 +20,39 @@ export default function ButtonBuscar({ origen, destino, fecha, tipoViaje, fechaV
     }
 
     try {
-    
-    const datosViaje ={origen, destino, fecha};
-    const resultadoIda = await buscarViajesUsuario(datosViaje);
-    
-    if(tipoViaje === "idaVuelta"){
-      const datosViajeVuelta ={destino, origen, fechaVuelta};
-      const resultadoVuelta = await buscarViajesUsuario(datosViajeVuelta);
-      if(resultadoIda && resultadoVuelta){
-        sessionStorage.setItem("resultadoIda", JSON.stringify(resultadoIda));
-        sessionStorage.setItem("resultadoVuelta", JSON.stringify(resultadoVuelta));
+      // Petición de ida
+      const datosIda = { origen, destino, fecha };
+      const resultadoIda = await buscarViajesUsuario(datosIda);
+
+      if (tipoViaje === "idaVuelta") {
+        // Petición de vuelta: intercambiamos origen y destino y usamos fechaVuelta
+        const datosVuelta = {
+          origen: destino,
+          destino: origen,
+          fecha: fechaVuelta
+        };
+        const resultadoVuelta = await buscarViajesUsuario(datosVuelta);
+
+        if (resultadoIda.length > 0 && resultadoVuelta.length > 0) {
+          sessionStorage.setItem("resultadoIda", JSON.stringify(resultadoIda));
+          sessionStorage.setItem("resultadoVuelta", JSON.stringify(resultadoVuelta));
+          sessionStorage.setItem("tipoViaje", tipoViaje);
+          router.push("/vistas/reserva_viajes");
+          return;
+        } else {
+          alert("No se encontraron viajes disponibles para ida y/o vuelta.");
+          return;
+        }
+      }
+
+      // Solo ida
+      if (resultadoIda.length > 0) {
+        sessionStorage.setItem("resultadoViaje", JSON.stringify(resultadoIda));
         sessionStorage.setItem("tipoViaje", tipoViaje);
         router.push("/vistas/reserva_viajes");
-      }else{
+      } else {
         alert("No se encontraron viajes disponibles.");
       }
-    }
-
-    if (resultadoIda) {
-      sessionStorage.setItem("resultadoViaje", JSON.stringify(resultadoIda)); 
-      sessionStorage.setItem("tipoViaje", tipoViaje);
-      router.push("/vistas/reserva_viajes"); 
-    } else {
-      alert("No se encontraron viajes disponibles.");
-    }
     } catch (error) {
       console.error("Error al buscar viajes:", error);
       alert("Ocurrió un error al buscar viajes. Por favor, inténtalo de nuevo más tarde.");

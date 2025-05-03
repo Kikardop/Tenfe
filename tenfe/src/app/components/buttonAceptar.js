@@ -1,46 +1,34 @@
 "use client";
-import { useRouter } from "next/navigation";
-import { create_billete, get_historial } from "@/app/api";
+import { create_billete } from "@/app/api";
 
-export default function ButtonAceptar({ billete }) {
+import { useRouter } from "next/navigation";
+export default function ButtonAceptar({ userId, viajes, vagon, asiento, onSuccess }) {
   const router = useRouter();
 
   const handleClick = async () => {
     try {
-      const userId = sessionStorage.getItem("usuario_id");
-      if (!userId) {
-        alert("Usuario no identificado");
-        return;
-      }
-
-      console.log("ID del usuario:", userId);
-
-      const historial = await get_historial(userId);
-      if (!historial?.ID_HISTORIAL) {
-        alert("No existe historial para este usuario");
-        return;
-      }
-
-      const newBillete = await create_billete({
-        ID_USUARIO: userId,
-        ID_VIAJE:   billete.ID_VIAJE,
-        ID_HISTORIAL: historial.ID_HISTORIAL,
-        VAGON:      billete.VAGON,
-        ASIENTO:    billete.ASIENTO,
-        ESTADO:     "reservado"
+      // Crear billete(s) según el tipo de viaje
+      const promises = viajes.map((viaje, idx) => {
+        const cuerpo = {
+          ID_USUARIO: userId,
+          ID_VIAJE: viaje.ID_VIAJE,
+          VAGON: idx === 0 ? vagon.ida : vagon.vuelta,
+          ASIENTO: idx === 0 ? asiento.ida : asiento.vuelta,
+          PRECIO_PAGADO: viaje.PRECIO,
+          ESTADO: 'CONFIRMADO'
+        };
+        return create_billete(cuerpo);
       });
-
-      if (!newBillete) {
-        alert("Error al crear el billete");
-        return;
-      }
-      alert("¡Reserva confirmada!");
-      router.push("/vistas/pagina_principal");
+      const nuevosBilletes = await Promise.all(promises);
+      onSuccess(nuevosBilletes);
+      // Redirigir a la página principal del usuario
+      router.push("/");
     } catch (err) {
-      console.error(err);
-      alert("Falló la confirmación de la reserva: " + err.message);
+      console.error("Error al crear los billetes:", err);
+      alert("No se pudo confirmar la reserva. Inténtalo de nuevo.");
     }
   };
+
 
   return (
     <button

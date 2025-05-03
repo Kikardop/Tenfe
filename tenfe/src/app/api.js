@@ -9,11 +9,27 @@ export const get_user_data = async (idUsuario) => {
   return await response.json();
 };
 
-// 2. Obtener historial de billetes
-export const get_billetes = async (idUsuario) => {
-  const response = await fetch(`${apiBaseUrl}/historiales/${idUsuario}`);
+// 2. Obtener todos los billetes del usuario (historial)
+export const get_billetes_usuario = async (idUsuario) => {
+  const response = await fetch(`${apiBaseUrl}/billetes/usuarios/${idUsuario}`);
+  if (response.status === 404) {
+    return [];
+  }
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    throw new Error("Error al obtener los billetes del usuario.");
+  }
   return await response.json();
-};
+}
+
+// 2.1 Obtener un billete específico
+export const get_billete = async (idBillete) => {
+  const response = await fetch(`${apiBaseUrl}/billetes/${idBillete}`);
+  if (!response.ok) {
+    throw new Error("No se encontró el billete.");
+  }
+  return await response.json();
+}
 
 // 3. Buscar viajes
 export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
@@ -136,9 +152,12 @@ export async function create_administrador(administrador) {
     return await response.json();
   }
 
+
+
+
 //6. Crear billete
-export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO }) {
-  const resp = await fetch(`${apiBaseUrl}/billetes/`, {
+export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRECIO_PAGADO, ESTADO = 'CONFIRMADO' }) {
+  const resp = await fetch(`${apiBaseUrl}/billetes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -146,33 +165,16 @@ export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO }) {
       ID_VIAJE,
       VAGON,
       ASIENTO,
-      ESTADO: 'reservado'
+      PRECIO_PAGADO,
+      ESTADO
     })
   });
-  if (!resp.ok) throw new Error('No se pudo crear el billete');
+  if (!resp.ok){
+    const error = await resp.json().catch(() => null);
+    throw new Error('No se pudo crear el billete');
+  } 
+
   return await resp.json();
-}
-
-
-//7. Obtener historial de un usuario
-export async function get_historial(idUsuario) {
-  const resp = await fetch(`${apiBaseUrl}/${idUsuario}/historial`, {
-    method: 'GET',
-    headers: { 'Content-Type': 'application/json' }
-  });
-  if (!resp.ok) {
-    const err = await resp.json().catch(() => ({}));
-    throw new Error(err.detail || 'Error al obtener el historial');
-  }
-  return await resp.json();
-}
-
-
-//8. Obtener billetes de un usuario
-export async function get_billete_usuario(billeteId) {
-  const resp = await fetch(`${apiBaseUrl}/billetes/${billeteId}`);
-  if (!resp.ok) throw new Error('No se pudon obtener el billete');
-  return resp.json();
 }
 
 

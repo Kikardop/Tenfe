@@ -1,4 +1,5 @@
 
+from typing import Literal
 from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
@@ -47,7 +48,7 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
 
 
 @app.put("/billetes/{id_ticket}/estado", response_model=BilleteResponse)
-async def update_billete_estado(id_ticket: str, estado: Billete.ESTADO, db: Session = Depends(get_db)):
+async def update_billete_estado(id_ticket: str, estado: Literal['CONFIRMADO', 'CANCELADO', 'DEVUELTO'], db: Session = Depends(get_db)):
     
     db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
     if not db_billete:
@@ -88,8 +89,8 @@ async def get_billete(id_ticket: str, db: Session = Depends(get_db)):
     return db_billete
     
 
-@app.get("/usuarios/{id_usuario}/billetes", response_model=list[BilleteResponse])
-async def get_billetes_por_usuario(id_usuario: int, db: Session = Depends(get_db)):
+@app.get("/billetes/usuarios/{id_usuario}", response_model=list[BilleteResponse])
+async def get_billetes_usuario(id_usuario: int, db: Session = Depends(get_db)):
     db_billetes = db.query(Billete).filter(Billete.ID_USUARIO == id_usuario).all()
     if not db_billetes:
         raise HTTPException(status_code=404, detail="No se encontraron billetes para este usuario")

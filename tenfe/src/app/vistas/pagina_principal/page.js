@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { get_user_data, get_billetes } from "@/app/api";
+import { get_user_data, get_billetes_usuario } from "@/app/api";
 import Buscador from "@/app/components/buscador";
 import CarnetUsuario from "@/app/components/carnetUsuario";
 import HistorialUsuario from "@/app/components/historialUsuario";
@@ -25,13 +25,13 @@ export default function Home() {
     if (!idUsuario) return;    // Esperamos a tener el ID
     const fetchData = async () => {
       try {
-        const [usuario, historial] = await Promise.all([
+        const [usuario, billetes] = await Promise.all([
           get_user_data(idUsuario),
-          get_billetes(idUsuario),
+          get_billetes_usuario(idUsuario),
           console.log(idUsuario),
         ]);
         setUserData(usuario);
-        setHistorial(historial);
+        setHistorial(billetes);
       } catch (error) {
         console.error("Error al cargar datos:", error);
       }
