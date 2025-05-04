@@ -3,12 +3,30 @@
 
 
 export default function CarnetUsuario({ userData }) {
+// Verificar que userData existe y tiene las propiedades necesarias
+if (!userData || !userData.NOMBRE) {
   return (
-    <div className="rounded-xl shadow-md p-4 bg-gray-50 mb-4 flex items-center gap-4 text-black">
-      <img src="/avatar.png" alt="Avatar" className="h-12 w-12 rounded" />
-      <div>
-        <div className="font-semibold">{userData.nombre}</div>
-        <div className="text-sm text-gray-500">ID: {userData.idCarnet}</div>
+    <div className="rounded-xl shadow-md p-4 bg-white mb-4 flex items-center justify-center">
+      <p className="text-gray-500">Cargando información del usuario...</p>
+    </div>
+  )
+}
+
+  return (
+    <div className="rounded-xl shadow-md p-6 bg-white mb-4 border-l-4 border-red-500">
+      <div className="flex items-center gap-4">
+        <div className="h-16 w-16 rounded-full bg-red-500 flex items-center justify-center text-white text-xl font-bold">
+          {userData.NOMBRE ? userData.NOMBRE.charAt(0) : "U"}
+        </div>
+        <div className="flex-1">
+          <h3 className="font-bold text-lg text-gray-800">
+            {userData.NOMBRE} {userData.APELLIDOS}
+          </h3>
+          <div className="flex flex-col sm:flex-row sm:gap-4 text-sm">
+            <span className="text-gray-600">DNI: {userData.DNI}</span>
+            <span className="text-gray-600">ID: {userData.ID_USUARIO}</span>
+          </div>
+        </div>
       </div>
     </div>
   );

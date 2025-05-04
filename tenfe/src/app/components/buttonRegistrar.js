@@ -56,13 +56,8 @@ export default function ButtonRegistrar({
             ? "Administrador registrado con éxito"
             : "Usuario registrado con éxito"
         );
+        router.push("/vistas/inicio_sesion");
 
-
-        if (tipo === "administrador") {
-          router.push("/vistas/opcion_admin");
-        } else {
-          router.push("/vistas/pagina_principal");
-        }
       } else {
         alert("Hubo un error al registrar.");
       }

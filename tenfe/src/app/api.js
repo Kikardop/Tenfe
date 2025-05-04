@@ -22,6 +22,7 @@ export const get_billetes_usuario = async (idUsuario) => {
   return await response.json();
 }
 
+
 // 2.1 Obtener un billete específico
 export const get_billete = async (idBillete) => {
   const response = await fetch(`${apiBaseUrl}/billetes/${idBillete}`);
@@ -30,6 +31,29 @@ export const get_billete = async (idBillete) => {
   }
   return await response.json();
 }
+
+// 2.2 Obtener un viaje específico
+export const get_viaje = async (idViaje) => {
+  const response = await fetch(`${apiBaseUrl}/viajes/${idViaje}`);
+  if (!response.ok) {
+    // Si el servidor devuelve 404 o error
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.detail || "Viaje no encontrado");
+  }
+  return await response.json();
+};
+
+export const update_billete_estado = async (idTicket, estado) => {
+  const resp = await fetch(
+    `${apiBaseUrl}/billetes/${idTicket}/estado?estado=${estado}`,
+    { method: 'PUT' }
+  );
+  if (!resp.ok) {
+    const error = await resp.json().catch(() => ({}));
+    throw new Error(error.detail || 'No se pudo actualizar el estado del billete');
+  }
+  return await resp.json();
+};
 
 // 3. Buscar viajes
 export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
@@ -156,7 +180,7 @@ export async function create_administrador(administrador) {
 
 
 //6. Crear billete
-export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRECIO_PAGADO, ESTADO = 'CONFIRMADO' }) {
+export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRECIO_PAGADO, ESTADO = 'CONFIRMADO',FECHA_COMPRA }) {
   const resp = await fetch(`${apiBaseUrl}/billetes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -166,7 +190,8 @@ export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRE
       VAGON,
       ASIENTO,
       PRECIO_PAGADO,
-      ESTADO
+      ESTADO,
+      FECHA_COMPRA
     })
   });
   if (!resp.ok){

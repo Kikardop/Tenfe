@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { buscarViajes, buscarViajesUsuario } from "@/app/api";
+import { buscarViajesUsuario } from "@/app/api";
 
 
 export default function ButtonBuscar({ origen, destino, fecha, tipoViaje, fechaVuelta }) {
@@ -59,7 +59,10 @@ export default function ButtonBuscar({ origen, destino, fecha, tipoViaje, fechaV
     }
   };
   return (
-    <button className="bg-blue-500 text-white py-3 px-5 rounded font-medium" onClick={handleClick}>
+    <button
+      className="bg-blue-600 hover:bg-blue-700 text-white py-3 px-6 rounded-lg font-medium transition-colors duration-200 h-12 flex items-center justify-center"
+      onClick={handleClick}
+    >
       Buscar
     </button>
   );

@@ -43,84 +43,165 @@ function ReservaViajes() {
   }
 
   useEffect(() => {
-    const resultadoIda = sessionStorage.getItem("resultadoIda")
-    const resultadoVuelta = sessionStorage.getItem("resultadoVuelta")
-    const resultadoViaje = sessionStorage.getItem("resultadoViaje")
-    const tipo = sessionStorage.getItem("tipoViaje") || "soloIda"
+  if (typeof window === "undefined") return;
 
-    // Obtener origen, destino y fechas
-    if (resultadoIda || resultadoViaje) {
-      const datos = JSON.parse(resultadoIda || resultadoViaje)
-      if (datos && datos.length > 0) {
-        setOrigen(datos[0].ORIGEN)
-        setDestino(datos[0].DESTINO)
-        setFecha(datos[0].FECHA)
-        // Generar semana a partir de la fecha
-        setCurrentWeek(generateWeekDays(new Date(datos[0].FECHA)))
+  try {
+    // 1) Tipo de viaje y pestaña
+    const tipo        = sessionStorage.getItem("tipoViaje") || "soloIda";
+    const tabGuardada = sessionStorage.getItem("activeTab")  || "ida";
+    setTipoViaje(tipo);
+    setActiveTab(tipo === "soloIda" ? "ida" : tabGuardada);
+
+    // 2) Leer de sessionStorage
+    const rawIda       = sessionStorage.getItem("resultadoIda");
+    const rawVuelta    = sessionStorage.getItem("resultadoVuelta");
+    const rawViajeSolo = sessionStorage.getItem("resultadoViaje"); // <- este era tu fallback original
+
+    // 3) Decidir cuál usar para la lista de ida
+    let datosIda = [];
+    if (rawIda) {
+      datosIda = JSON.parse(rawIda);
+    } else if (tipo === "soloIda" && rawViajeSolo) {
+      datosIda = JSON.parse(rawViajeSolo);
+    }
+    setViajesIda(datosIda);
+
+    // Si tenemos datos, inicializamos origen/destino/fecha y la semana
+    if (datosIda.length > 0) {
+      setOrigen(datosIda[0].ORIGEN);
+      setDestino(datosIda[0].DESTINO);
+      setFecha(datosIda[0].FECHA);
+      setCurrentWeek(generateWeekDays(new Date(datosIda[0].FECHA)));
+    }
+
+    // 4) Solo para ida-vuelta cargamos la vuelta
+    if (tipo === "idaVuelta") {
+      const datosVuelta = rawVuelta ? JSON.parse(rawVuelta) : [];
+      setViajesVuelta(datosVuelta);
+      if (datosVuelta.length > 0) {
+        setFechaVuelta(datosVuelta[0].FECHA);
       }
-    }
-
-    if (resultadoVuelta) {
-      const datos = JSON.parse(resultadoVuelta)
-      if (datos && datos.length > 0) {
-        setFechaVuelta(datos[0].FECHA)
-      }
-    }
-
-    setTipoViaje(tipo)
-
-    // Cargar viajes de ida
-    if (resultadoIda) {
-      setViajesIda(JSON.parse(resultadoIda))
-    } else if (resultadoViaje) {
-      setViajesIda(JSON.parse(resultadoViaje))
     } else {
-      setViajesIda([])
+      setViajesVuelta([]);
     }
 
-    // Cargar viajes de vuelta si es ida y vuelta
-    if (tipo === "idaVuelta" && resultadoVuelta) {
-      setViajesVuelta(JSON.parse(resultadoVuelta))
-    } else {
-      setViajesVuelta([])
+    // 5) Restaurar selección guardada (tanto ida como vuelta)
+    const selIda = sessionStorage.getItem("viajeSeleccionado");
+    if (selIda) {
+      const v = JSON.parse(selIda);
+      setViajeSeleccionado(v.ID_VIAJE);
     }
-  }, [])
+    const selVuelta = sessionStorage.getItem("viajeVueltaSeleccionado");
+    if (selVuelta) {
+      const v = JSON.parse(selVuelta);
+      setViajeVueltaSeleccionado(v.ID_VIAJE);
+    }
+
+  } catch (e) {
+    console.error("Error al cargar datos de sessionStorage:", e);
+  }
+}, []);
 
   // Buscar viajes para una fecha específica
-  const buscarViajesPorFecha = async (nuevaFecha) => {
-    if (!origen || !destino) return
-
-    setLoading(true)
-    try {
-      const formattedDate = new Date(nuevaFecha).toISOString().split("T")[0]
-
-      if (activeTab === "ida") {
-        setFecha(formattedDate)
-        const datosViaje = { origen, destino, fecha: formattedDate }
-        const resultado = await buscarViajesUsuario(datosViaje)
-        if (resultado) {
-          setViajesIda(resultado)
-          sessionStorage.setItem("resultadoIda", JSON.stringify(resultado))
+//const buscarViajesPorFecha = async (nuevaFecha) => {
+//  if (!origen || !destino) return
+//
+//  setLoading(true)
+//  try {
+//    const formattedDate = new Date(nuevaFecha).toISOString().split("T")[0]
+//
+//    if (activeTab === "ida") {
+//      setFecha(formattedDate)
+//      const datosViaje = { origen, destino, fecha: formattedDate }
+//      const resultado = await buscarViajesUsuario(datosViaje)
+//      if (resultado) {
+//        setViajesIda(resultado)
+//        if (typeof window !== "undefined") {
+//          sessionStorage.setItem("resultadoIda", JSON.stringify(resultado))
+//          // Limpiar selección anterior
+//          setViajeSeleccionado(null)
+//          sessionStorage.removeItem("viajeSeleccionado")
+//        }
+//      } else {
+//        setViajesIda([])
+//      }
+//    } else {
+//      setFechaVuelta(formattedDate)
+//      const datosViaje = { origen: destino, destino: origen, fecha: formattedDate }
+//      const resultado = await buscarViajesUsuario(datosViaje)
+//      if (resultado) {
+//        setViajesVuelta(resultado)
+//        if (typeof window !== "undefined") {
+//          sessionStorage.setItem("resultadoVuelta", JSON.stringify(resultado))
+//          // Limpiar selección anterior
+//          setViajeVueltaSeleccionado(null)
+//          sessionStorage.removeItem("viajeVueltaSeleccionado")
+//        }
+//      } else {
+//        setViajesVuelta([])
+//      }
+//    }
+//  } catch (error) {
+//    console.error("Error al buscar viajes:", error)
+//  } finally {
+//    setLoading(false)
+//  }
+//}
+ const buscarViajesPorFecha = async (nuevaFecha) => {
+      if (!origen || !destino) return
+  
+      setLoading(true)
+      try {
+        // 1) FORMATEO DE FECHA DE IDA
+        const formattedIda = new Date(nuevaFecha)
+          .toISOString()
+          .split("T")[0]
+  
+        // 2) RESET DE SELECCIONES Y ESTADO PREVIO
+        setViajeSeleccionado(null)
+        sessionStorage.removeItem("viajeSeleccionado")
+        setFecha(formattedIda)
+  
+        // 3) PETICIÓN DE IDA
+        const datosIda = { origen, destino, fecha: formattedIda }
+        const resultadoIda = await buscarViajesUsuario(datosIda)
+        setViajesIda(resultadoIda || [])
+        sessionStorage.setItem("resultadoIda", JSON.stringify(resultadoIda || []))
+  
+        // 4) SI ES IDA‐VUELTA, PETICIÓN DE VUELTA
+        if (tipoViaje === "idaVuelta") {
+          if (!fechaVuelta) {
+            alert("Selecciona primero la fecha de vuelta.")
+            return
+          }
+  
+          const formattedVuelta = new Date(fechaVuelta)
+            .toISOString()
+            .split("T")[0]
+  
+          setViajeVueltaSeleccionado(null)
+          sessionStorage.removeItem("viajeVueltaSeleccionado")
+          setFechaVuelta(formattedVuelta)
+  
+          const datosVuelta = {
+            origen: destino,
+            destino: origen,
+            fecha: formattedVuelta,
+          }
+          const resultadoVuelta = await buscarViajesUsuario(datosVuelta)
+          setViajesVuelta(resultadoVuelta || [])
+          sessionStorage.setItem("resultadoVuelta", JSON.stringify(resultadoVuelta || []))
         } else {
-          setViajesIda([])
-        }
-      } else {
-        setFechaVuelta(formattedDate)
-        const datosViaje = { origen: destino, destino: origen, fecha: formattedDate }
-        const resultado = await buscarViajesUsuario(datosViaje)
-        if (resultado) {
-          setViajesVuelta(resultado)
-          sessionStorage.setItem("resultadoVuelta", JSON.stringify(resultado))
-        } else {
+          // En modo sólo ida limpiamos cualquier resto
           setViajesVuelta([])
         }
+      } catch (error) {
+        console.error("Error al buscar viajes:", error)
+        alert("Ocurrió un error buscando los viajes. Revisa la consola.")
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error("Error al buscar viajes:", error)
-    } finally {
-      setLoading(false)
     }
-  }
 
   // Cambiar a la semana anterior
   const prevWeek = () => {
@@ -142,20 +223,37 @@ function ReservaViajes() {
     return activeTab === "ida" ? formattedDay === fecha : formattedDay === fechaVuelta
   }
 
+  // Cambiar pestaña y actualizar selección
+  const handleTabChange = (tab) => {
+    setActiveTab(tab)
+    // Guardar la pestaña activa en sessionStorage
+    if (typeof window !== "undefined") {
+      try {
+        sessionStorage.setItem("activeTab", tab)
+      } catch (e) {
+        console.error("Error al guardar activeTab en sessionStorage:", e)
+      }
+    }
+  }
+
   return (
-    <div className="rounded-xl shadow-md p-4 bg-gray-50 mb-4">
+    <div className="rounded-xl shadow-md p-6 bg-white mb-4 max-w-4xl mx-auto">
       {/* Pestañas de Ida y Vuelta */}
       {tipoViaje === "idaVuelta" && (
-        <div className="flex mb-4 border-b">
+        <div className="flex mb-6 border-b">
           <button
-            className={`py-2 px-4 font-medium ${activeTab === "ida" ? "text-gray-800 border-b-2 border-gray-800" : "text-gray-500"}`}
-            onClick={() => setActiveTab("ida")}
+            className={`py-3 px-6 font-medium text-lg ${
+              activeTab === "ida" ? "text-red-600 border-b-2 border-red-600" : "text-gray-500 hover:text-gray-700"
+            }`}
+            onClick={() => handleTabChange("ida")}
           >
             Viaje de Ida
           </button>
           <button
-            className={`py-2 px-4 font-medium ${activeTab === "vuelta" ? "text-gray-800 border-b-2 border-gray-800" : "text-gray-500"}`}
-            onClick={() => setActiveTab("vuelta")}
+            className={`py-3 px-6 font-medium text-lg ${
+              activeTab === "vuelta" ? "text-red-600 border-b-2 border-red-600" : "text-gray-500 hover:text-gray-700"
+            }`}
+            onClick={() => handleTabChange("vuelta")}
           >
             Viaje de Vuelta
           </button>
@@ -163,26 +261,34 @@ function ReservaViajes() {
       )}
 
       {/* Información de Origen y Destino */}
-      <div className="flex items-center justify-start gap-8 mb-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-start gap-4 sm:gap-8 mb-6 bg-gray-50 p-4 rounded-lg">
         <div className="flex items-center">
-          <div className="w-6 h-6 rounded-full bg-red-500 flex items-center justify-center mr-2">
-            <span className="text-white text-xs">&#x1F4CD;</span>
+          <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center mr-2 text-white font-bold">
+            O
           </div>
-          <span className="text-black">Origen: </span>
-          <span className="font-medium ml-1">{activeTab === "ida" ? origen : destino}</span>
+          <div>
+            <span className="text-sm text-gray-500">Origen:</span>
+            <span className="font-medium ml-1 text-gray-800">{activeTab === "ida" ? origen : destino}</span>
+          </div>
         </div>
         <div className="flex items-center">
-          <div className="w-6 h-6 rounded-full bg-gray-500 flex items-center justify-center mr-2">
-            <span className="text-white text-xs">&#x1F4CD;</span>
+          <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center mr-2 text-white font-bold">
+            D
           </div>
-          <span className="text-black">Destino: </span>
-          <span className="font-medium ml-1">{activeTab === "ida" ? destino : origen}</span>
+          <div>
+            <span className="text-sm text-gray-500">Destino:</span>
+            <span className="font-medium ml-1 text-gray-800">{activeTab === "ida" ? destino : origen}</span>
+          </div>
         </div>
       </div>
 
       {/* Calendario semanal */}
-      <div className="flex items-center justify-between mb-6 bg-gray-100 p-2 rounded-lg">
-        <button onClick={prevWeek} className="p-2 rounded-full hover:bg-gray-200">
+      <div className="flex items-center justify-between mb-6 bg-gray-50 p-4 rounded-lg">
+        <button
+          onClick={prevWeek}
+          className="p-2 rounded-full hover:bg-gray-200 text-gray-700"
+          aria-label="Semana anterior"
+        >
           <span className="text-xl font-bold">&larr;</span>
         </button>
 
@@ -192,25 +298,32 @@ function ReservaViajes() {
               key={index}
               onClick={() => buscarViajesPorFecha(day)}
               className={`flex flex-col items-center p-2 rounded-md ${
-                isDaySelected(day) ? "bg-gray-300" : "hover:bg-gray-200"
+                isDaySelected(day) ? "bg-red-100 text-red-700 font-medium" : "hover:bg-gray-200 text-gray-700"
               }`}
             >
-              <span className="text-sm text-gray-600">{formatDayName(day)}</span>
+              <span className="text-sm">{formatDayName(day)}</span>
               <span className="font-medium">{day.getDate().toString().padStart(2, "0")}</span>
             </button>
           ))}
         </div>
 
-        <button onClick={nextWeek} className="p-2 rounded-full hover:bg-gray-200">
+        <button
+          onClick={nextWeek}
+          className="p-2 rounded-full hover:bg-gray-200 text-gray-700"
+          aria-label="Semana siguiente"
+        >
           <span className="text-xl font-bold">&rarr;</span>
         </button>
       </div>
 
       {/* Viajes disponibles */}
-      <h1 className="text-xl font-bold mb-4 text-black">Viajes Disponibles</h1>
+      <h1 className="text-xl font-bold mb-4 text-gray-800">Viajes Disponibles</h1>
 
       {loading ? (
-        <p className="text-center py-4">Buscando viajes...</p>
+        <div className="text-center py-8">
+          <div className="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-red-600 mb-2"></div>
+          <p className="text-gray-600">Buscando viajes...</p>
+        </div>
       ) : (
         <>
           {activeTab === "ida" ? (
@@ -226,9 +339,10 @@ function ReservaViajes() {
                 </div>
               ))
             ) : (
-              <p className="text-red-600 font-semibold text-center py-4">
-                No hay trenes para los criterios seleccionados.
-              </p>
+              <div className="text-center py-8 bg-gray-50 rounded-lg">
+                <p className="text-red-600 font-semibold">No hay trenes para los criterios seleccionados.</p>
+                <p className="text-gray-600 mt-2">Prueba a seleccionar otra fecha o cambiar tu búsqueda.</p>
+              </div>
             )
           ) : viajesVuelta.length > 0 ? (
             viajesVuelta.map((viaje) => (
@@ -242,15 +356,16 @@ function ReservaViajes() {
               </div>
             ))
           ) : (
-            <p className="text-red-600 font-semibold text-center py-4">
-              No hay trenes para los criterios seleccionados.
-            </p>
+            <div className="text-center py-8 bg-gray-50 rounded-lg">
+              <p className="text-red-600 font-semibold">No hay trenes para los criterios seleccionados.</p>
+              <p className="text-gray-600 mt-2">Prueba a seleccionar otra fecha o cambiar tu búsqueda.</p>
+            </div>
           )}
         </>
       )}
 
       {/* Botón Siguiente */}
-      <div className="flex justify-end mt-4">
+      <div className="flex justify-end mt-6">
         <ButtonSiguiente tipoViaje={tipoViaje} />
       </div>
     </div>

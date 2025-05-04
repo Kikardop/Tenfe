@@ -56,7 +56,7 @@ async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
 
 
 #Obtener viaje dado un id_viaje
-@app.get("/viajes/{trip_id}", response_model=List[ViajeResponse])
+@app.get("/viajes/{trip_id}", response_model=ViajeResponse)
 async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
     if not db_trip:

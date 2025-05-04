@@ -1,48 +1,63 @@
-"use client";
+"use client"
 
-import { useRouter } from "next/navigation";
-import "../globals.css";
+import { useRouter } from "next/navigation"
+import "../globals.css"
 
 export default function ButtonSiguiente({ tipoViaje }) {
-  const router = useRouter();
+  const router = useRouter()
 
   const handleClick = () => {
-   // Para viajes de ida
-   if (tipoViaje === "soloIda") {
-    const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado")
-    sessionStorage.setItem("viajeSeleccionado", JSON.stringify(viajeSeleccionado));
-    if (!viajeSeleccionado) {
-      alert("Debes seleccionar un viaje antes de continuar.")
-      return
-    }
+    // Verificar que estamos en el navegador antes de acceder a sessionStorage
+    if (typeof window === "undefined") return
 
-    router.push("/vistas/confirmacion_reserva")
+    try {
+      // Para viajes de ida
+      if (tipoViaje === "soloIda") {
+        const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado")
+
+        if (!viajeSeleccionado) {
+          alert("Debes seleccionar un viaje antes de continuar.")
+          return
+        }
+
+        // No necesitamos volver a guardar, ya está guardado en el componente Viaje
+        router.push("/vistas/confirmacion_reserva")
+      }
+      // Para viajes de ida y vuelta
+      else if (tipoViaje === "idaVuelta") {
+        const viajeSeleccionadoIda = sessionStorage.getItem("viajeSeleccionado")
+        const viajeSeleccionadoVuelta = sessionStorage.getItem("viajeVueltaSeleccionado")
+
+        // Si no hay viaje de ida seleccionado
+        if (!viajeSeleccionadoIda) {
+          alert("Debes seleccionar un viaje de ida antes de continuar.")
+          return
+        }
+
+        // Si no hay viaje de vuelta seleccionado
+        if (!viajeSeleccionadoVuelta) {
+          alert("Debes seleccionar un viaje de vuelta antes de continuar.")
+          return
+        }
+
+        // Guardar con nombres específicos para la página de confirmación
+        sessionStorage.setItem("viajeSeleccionadoIda", viajeSeleccionadoIda)
+        sessionStorage.setItem("viajeSeleccionadoVuelta", viajeSeleccionadoVuelta)
+
+        router.push("/vistas/confirmacion_reserva")
+      }
+    } catch (e) {
+      console.error("Error al acceder a sessionStorage:", e)
+      alert("Ocurrió un error al procesar tu selección. Por favor, inténtalo de nuevo.")
+    }
   }
-  // Para viajes de ida y vuelta
-  else if (tipoViaje === "idaVuelta") {
-    const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado")
-    const viajeVueltaSeleccionado = sessionStorage.getItem("viajeVueltaSeleccionado")
-    sessionStorage.setItem("viajeSeleccionadoIda",    JSON.stringify(viajeSeleccionado));
-    sessionStorage.setItem("viajeSeleccionadoVuelta", JSON.stringify(viajeVueltaSeleccionado));
-    // Si estamos en la pestaña de ida y no hay viaje seleccionado
-    if (!viajeSeleccionado) {
-      alert("Debes seleccionar un viaje de ida antes de continuar.")
-      return
-    }
 
-    // Si estamos en la pestaña de vuelta y no hay viaje de vuelta seleccionado
-    if (!viajeVueltaSeleccionado) {
-      alert("Debes seleccionar un viaje de vuelta antes de continuar.")
-      return
-    }
-
-    router.push("/vistas/confirmacion_reserva")
-  }
-};
-  
   return (
-        <button className="button-aceptar" onClick={handleClick}>
-        SIGUIENTE
-        </button>
-  );
+    <button
+      className="bg-red-600 hover:bg-red-700 text-white py-3 px-6 rounded-lg font-medium transition-colors duration-200"
+      onClick={handleClick}
+    >
+      SIGUIENTE
+    </button>
+  )
 }

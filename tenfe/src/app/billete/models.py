@@ -19,7 +19,7 @@ class Billete(Base):
     FECHA_COMPRA     = Column(Date, default=datetime.utcnow, nullable=False)
     PRECIO_PAGADO    = Column(Float, nullable=False)
     ESTADO           = Column(
-        Enum('CONFIRMADO', 'CANCELADO', 'DEVUELTO', name='estado_billete'),
+        Enum('CONFIRMADO', 'CANCELADO',  name='estado_billete'),
         default='CONFIRMADO', nullable=False
     )
 
