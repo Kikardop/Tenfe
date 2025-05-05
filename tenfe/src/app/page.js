@@ -4,11 +4,10 @@ import Link from "next/link";
 import React, { useEffect } from "react";
 
 export default function Home() {
-  useEffect(() => {
-    sessionStorage.removeItem("tipo");
-  }, []);
 
-  console.log("Tipo de usuario", sessionStorage.getItem("tipo"))
+  useEffect(() => {
+    sessionStorage.setItem("rol", "0");
+  }, []);
 
   return (
     <main className="flex min-h-screen flex-col p-4 bg-gray-100">

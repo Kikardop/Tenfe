@@ -1,7 +1,7 @@
 
 "use client";
 import { useRouter } from "next/navigation";
-import { create_usuario, create_administrador } from "@/app/api.js"; 
+import { create_usuario} from "@/app/api.js"; 
 import React from 'react';
 
 export default function ButtonRegistrar({
@@ -24,6 +24,7 @@ export default function ButtonRegistrar({
       return;
     }
 
+
     const datosRegistro = {
       NOMBRE,
       APELLIDOS,
@@ -34,32 +35,25 @@ export default function ButtonRegistrar({
       PAIS,
       CODIGO_POSTAL,
       CONTRASEÑA,
+      ROL: 0
     };
 
     try {
-
-      const tipo = sessionStorage.getItem("tipo");
-
-      console.log("Tipo de usuario:", tipo);
+      const resultado = await create_usuario(datosRegistro);
       
-      let resultado;
-      if (tipo === "administrador") {
-        resultado = await create_administrador(datosRegistro);
-      } else {
-        resultado = await create_usuario(datosRegistro);
-      }
-
-
       if (resultado) {
         alert(
-          tipo === "administrador"
+          datosRegistro.ROL === 1
             ? "Administrador registrado con éxito"
             : "Usuario registrado con éxito"
-        );
-        router.push("/vistas/inicio_sesion");
+          );
 
-      } else {
-        alert("Hubo un error al registrar.");
+          if(datosRegistro.ROL === 1) {
+            router.push("/vistas/opcion_admin");
+          }
+          else {
+            router.push("/vistas/inicio_sesion");
+          }
       }
     } catch (error) {
       console.error("Error al registrar:", error);

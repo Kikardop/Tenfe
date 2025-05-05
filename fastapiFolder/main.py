@@ -8,11 +8,6 @@ from datetime import date
 from sqlalchemy.orm import Session
 from fastapiFolder.database import *
 
-# Authentication
-from fastapiFolder.auth import login_user, Token
-from fastapi.security import OAuth2PasswordRequestForm 
-
-
 #Para probar poner: uvicorn fastapiFolder.main:app --reload
 #fastapiFolder.main es la ruta en el proyecto de este archivo main.py y app es el inicializador de fastapi que está mas abajo
 
@@ -36,9 +31,14 @@ def read_root():
     return {"message": "¡Hola, Mundo!"}
 
 
+from fastapiFolder.auth import login_user, Token, is_admin_user, is_valid_user
+from fastapi.security import OAuth2PasswordRequestForm
+
+
 @app.post("/login", response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     return login_user(db, form_data.username, form_data.password)
+
 
 # Incluir las rutas del CRUD
 import tenfe.src.app.usuario.crud
@@ -46,4 +46,20 @@ import tenfe.src.app.viaje.crud
 import tenfe.src.app.billete.crud
 import tenfe.src.app.estacion.crud
 import tenfe.src.app.tren.crud
-import tenfe.src.app.administrador.crud
+
+from tenfe.src.app.usuario import crud as user_crud
+from tenfe.src.app.usuario import schemas as user_schemas
+
+
+@app.get("/usuarios/", response_model=List[user_schemas.UsuarioBase])
+async def read_users(skip: int = 0, limit: int = 100,
+                    db: Session = Depends(get_db),
+                    _: user_schemas.UsuarioBase = Depends(is_admin_user)):
+    return user_crud.get_usuario(db, skip, limit)
+
+@app.get("/usuarios/{user_id}", response_model=user_schemas.UsuarioBase)
+def read_user(user_id: int, db: Session = Depends(get_db),
+    current_user: user_schemas.UsuarioBase = Depends(is_valid_user)):
+    if current_user.id != user_id:
+        raise HTTPException(status_code=403, detail="Forbidden")
+    return user_crud.get_usuario(db, user_id)

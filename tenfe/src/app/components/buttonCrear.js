@@ -22,7 +22,7 @@ export function ButtonCrear({ formData }) {
       });
       
       alert("¡Viaje creado!");
-      router.push("/vistas/pagina_principal");
+      router.push("/vistas/opcion_admin");
     } catch (e) {
       setError(e.message);
     }

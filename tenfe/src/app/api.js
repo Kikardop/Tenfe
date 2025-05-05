@@ -71,6 +71,7 @@ export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
 
 //4. Crear usuario o administrador
 //4.1 comprobar datos básicos usuario
+
 export const comprobar_datos_basicos_usuarios = async (datos) => {
   try{
   const response = await fetch(`${apiBaseUrl}/usuarios/validar`, {
@@ -108,47 +109,9 @@ export async function create_usuario(usuario) {
   return await response.json();
 };
 
-//4.3 comprobar datos básicos administrador
-export const comprobar_datos_basicos_administrador = async (datos) => {
-  try{
-  const response = await fetch(`${apiBaseUrl}/administradores/validar`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(datos),
-  });
-
-  if (!response.ok) {
-    const error = await response.json();
-    throw new Error(error.detail || "Datos inválidos");
-  }
-
-    return true;
-  }catch (error) {
-    throw new Error("Error al comprobar los datos: " + error.message);
-  }
-
-};
-//4.4 crear administrador con contraseña
-export async function create_administrador(administrador) {
-  const response = await fetch(`${apiBaseUrl}/administradores/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(administrador),
-  });
-
-  if (!response.ok) {
-    throw new Error("Error al registrar el administrador.");
-  }
-
-  return await response.json();
-};
 
 //5. iniciar sesión
-  //5.1 usuarios
   export async function login_usuario(dni, contraseña) {
-    console.log("Intentando iniciar sesión como USUARIO:", dni);
     const response = await fetch(`${apiBaseUrl}/usuarios/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -160,23 +123,6 @@ export async function create_administrador(administrador) {
     }
     return await response.json();
   }
-
-  //5.2 administradores
-  export async function login_admin(dni, contraseña) {
-    console.log("Intentando iniciar sesión como ADMIN:", dni);
-    const response = await fetch(`${apiBaseUrl}/administradores/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ DNI: dni, CONTRASEÑA: contraseña })
-    });
-  
-    if (!response.ok) {
-      throw new Error("No es un administrador");
-    }
-    return await response.json();
-  }
-
-
 
 
 //6. Crear billete

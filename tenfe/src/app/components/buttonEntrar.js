@@ -1,37 +1,30 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { login_admin, login_usuario } from "@/app/api";
+import { login_usuario } from "@/app/api";
 
 export default function ButtonEntrar({ dni, contraseña }) {
   const router = useRouter();
 
   const onClick = async () => {
-    try {
-      // comprobar si es admin
-      const adminData = await login_admin(dni, contraseña);
-      console.log("Admin autenticado:", adminData);
-
-      sessionStorage.setItem("tipo", "administrador");
-      sessionStorage.setItem("usuario_id", adminData.ID_ADMIN);
-      sessionStorage.setItem("nombre", adminData.NOMBRE);
-
-      router.push("/vistas/opcion_admin");
-      return;
-    } catch (adminErr) {
-      console.log("No es admin, pruebo como usuario...");
-    }
 
     try {
-      // comprobar si es usuario
       const userData = await login_usuario(dni, contraseña);
       console.log("Usuario autenticado:", userData);
 
-      sessionStorage.setItem("tipo", "usuario");
-      sessionStorage.setItem("usuario_id", userData.ID_USUARIO);
-      sessionStorage.setItem("nombre", userData.NOMBRE);
+      const { ROL, ID_USUARIO } = userData;
+      // determinar tipo según rol: 1 = admin, 0 = usuario
+      ROL === 1 ? "administrador" : "usuario";
 
-      router.push("/vistas/pagina_principal");
+      sessionStorage.setItem("rol", ROL);
+      sessionStorage.setItem("usuario_id", ID_USUARIO);
+
+
+      if (ROL === 1) {
+        router.push("/vistas/opcion_admin");
+      } else {
+        router.push("/vistas/pagina_principal");
+      }
     } catch (userErr) {
       console.error("Login fallido:", userErr);
       alert("DNI o contraseña incorrectos");
