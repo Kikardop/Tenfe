@@ -23,29 +23,7 @@ SET time_zone = "+00:00";
 
 -- --------------------------------------------------------
 
---
--- Estructura de tabla para la tabla `ADMINISTRADOR`
---
 
-CREATE TABLE `ADMINISTRADOR` (
-  `ID_ADMIN` int(11) NOT NULL,
-  `DNI` varchar(20) NOT NULL,
-  `EMAIL` varchar(100) NOT NULL,
-  `NOMBRE` varchar(50) NOT NULL,
-  `APELLIDOS` varchar(100) NOT NULL,
-  `FECHA_NACIMIENTO` date DEFAULT NULL,
-  `PAIS` varchar(50) DEFAULT NULL,
-  `CODIGO_POSTAL` varchar(10) DEFAULT NULL,
-  `TELEFONO` varchar(20) NOT NULL,
-  `CONTRASEÑA` varchar(255) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Volcado de datos para la tabla `ADMINISTRADOR`
---
-
-INSERT INTO `ADMINISTRADOR` (`ID_ADMIN`, `DNI`, `EMAIL`, `NOMBRE`, `APELLIDOS`, `FECHA_NACIMIENTO`, `PAIS`, `CODIGO_POSTAL`, `TELEFONO`, `CONTRASEÑA`) VALUES
-(1, '99999999X', 'admin@example.com', 'Admin', 'Principal', '1980-05-05', 'España', '28010', '600123456', '713bfda78870bf9d1b261f565286f85e97ee614efe5f0faf7c34e7ca4f65baca');
 
 -- --------------------------------------------------------
 
@@ -328,8 +306,13 @@ CREATE TABLE `USUARIO` (
   `FECHA_NACIMIENTO` date DEFAULT NULL,
   `PAIS` varchar(50) DEFAULT NULL,
   `CODIGO_POSTAL` varchar(10) DEFAULT NULL,
+  `ROL` int(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`ID_USUARIO`) 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+INSERT INTO `USUARIO` (`ID_USUARIO`, `DNI`, `EMAIL`, `NOMBRE`, `APELLIDOS`, `FECHA_NACIMIENTO`, `PAIS`, `CODIGO_POSTAL`, `TELEFONO`, `CONTRASEÑA`,`ROL`) VALUES
+(1, '99999999X', 'admin@example.com', 'Admin', 'Principal', '1980-05-05', 'España', '28010', '600123456', '$2b$12$8oOyWdApY5ygAWjvvcuXd.pTbaUxQBc/f9.XWudA4VY7Rc79e15Ly', 1);
 
 
 -- --------------------------------------------------------
@@ -854,17 +837,6 @@ INSERT INTO `VIAJE`(`ID_VIAJE`, `ORIGEN`, `DESTINO`, `MATRICULA_TREN`, `FECHA`, 
 (498, 'Peñaflor', 'Lora del Río', 'TENFE0041', '2025-05-18', 91.81, '11:42', 1),
 (499, 'Posadas', 'Jaén', 'TENFE0011', '2025-06-25', 134.52, '09:36', 0),
 (500, 'Sevilla-Santa Justa', 'Espeluy', 'TENFE0038', '2025-05-08', 102.09, '11:03', 1);
-
-
---
--- Índices para tablas volcadas
---
-
---
--- Indices de la tabla `ADMINISTRADOR`
---
-ALTER TABLE `ADMINISTRADOR`
-  ADD PRIMARY KEY (`ID_ADMIN`);
 
 
  
