@@ -77,6 +77,14 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Usuario no encontrado")    
     return db_user
 
+#Obtener usuario por DNI - Comprueba usuario
+def get_usuario_dni(user_dni: str, db: Session):
+    db_user = db.query(Usuario).filter(Usuario.DNI == user_dni).first()
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")    
+    return db_user
+
+
 #Inicio de sesión - Comprueba usuario y contraseña
 @app.post("/usuarios/login", response_model=UsuarioLoginResponse)
 async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):

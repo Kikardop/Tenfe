@@ -8,6 +8,11 @@ from datetime import date
 from sqlalchemy.orm import Session
 from fastapiFolder.database import *
 
+# Authentication
+from fastapiFolder.auth import login_user, Token
+from fastapi.security import OAuth2PasswordRequestForm 
+
+
 #Para probar poner: uvicorn fastapiFolder.main:app --reload
 #fastapiFolder.main es la ruta en el proyecto de este archivo main.py y app es el inicializador de fastapi que está mas abajo
 
@@ -29,6 +34,11 @@ app.add_middleware(
 @app.get("/")
 def read_root():
     return {"message": "¡Hola, Mundo!"}
+
+
+@app.post("/login", response_model=Token)
+def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    return login_user(db, form_data.username, form_data.password)
 
 # Incluir las rutas del CRUD
 import tenfe.src.app.usuario.crud
