@@ -18,6 +18,7 @@ class Usuario(Base):
     FECHA_NACIMIENTO = Column(Date, nullable=True)
     PAIS = Column(String(50), nullable=True)
     CODIGO_POSTAL = Column(String(10), nullable=True)
+    ROL = Column(Integer, nullable=False, default=0)
 
     # Relationships
     billete = relationship("Billete", back_populates="usuario")

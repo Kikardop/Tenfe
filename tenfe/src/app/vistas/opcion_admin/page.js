@@ -9,12 +9,14 @@ export default function AdminOpciones() {
   const [nombre, setNombre] = useState("");
 
   useEffect(() => {
-    const tipo = sessionStorage.getItem("tipo");
-    if (tipo !== "administrador") {
+
+    const rol = sessionStorage.getItem("rol");
+    console.log("ROL:", rol);
+    if (rol !== "1") {
       router.replace("/vistas/inicio_sesion");
       return;
     }
-    setNombre(sessionStorage.getItem("nombre") || "");
+
   }, [router]);
 
   return (

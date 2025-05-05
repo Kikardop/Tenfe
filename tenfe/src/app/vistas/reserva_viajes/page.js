@@ -102,51 +102,7 @@ function ReservaViajes() {
   }
 }, []);
 
-  // Buscar viajes para una fecha específica
-//const buscarViajesPorFecha = async (nuevaFecha) => {
-//  if (!origen || !destino) return
-//
-//  setLoading(true)
-//  try {
-//    const formattedDate = new Date(nuevaFecha).toISOString().split("T")[0]
-//
-//    if (activeTab === "ida") {
-//      setFecha(formattedDate)
-//      const datosViaje = { origen, destino, fecha: formattedDate }
-//      const resultado = await buscarViajesUsuario(datosViaje)
-//      if (resultado) {
-//        setViajesIda(resultado)
-//        if (typeof window !== "undefined") {
-//          sessionStorage.setItem("resultadoIda", JSON.stringify(resultado))
-//          // Limpiar selección anterior
-//          setViajeSeleccionado(null)
-//          sessionStorage.removeItem("viajeSeleccionado")
-//        }
-//      } else {
-//        setViajesIda([])
-//      }
-//    } else {
-//      setFechaVuelta(formattedDate)
-//      const datosViaje = { origen: destino, destino: origen, fecha: formattedDate }
-//      const resultado = await buscarViajesUsuario(datosViaje)
-//      if (resultado) {
-//        setViajesVuelta(resultado)
-//        if (typeof window !== "undefined") {
-//          sessionStorage.setItem("resultadoVuelta", JSON.stringify(resultado))
-//          // Limpiar selección anterior
-//          setViajeVueltaSeleccionado(null)
-//          sessionStorage.removeItem("viajeVueltaSeleccionado")
-//        }
-//      } else {
-//        setViajesVuelta([])
-//      }
-//    }
-//  } catch (error) {
-//    console.error("Error al buscar viajes:", error)
-//  } finally {
-//    setLoading(false)
-//  }
-//}
+
  const buscarViajesPorFecha = async (nuevaFecha) => {
       if (!origen || !destino) return
   

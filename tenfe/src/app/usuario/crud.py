@@ -4,10 +4,11 @@ from sqlalchemy.orm import Session
 from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.usuario.models import Usuario
-from tenfe.src.app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, UsuarioLoginRequest, UsuarioLoginResponse
+from tenfe.src.app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, UsuarioLoginRequest
 from passlib.context import CryptContext
 from typing import List
 from datetime import date
+import re
 
 
 #En este archivo se implementan las funciones que atenderán cada 
@@ -21,6 +22,11 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 #Registro de usuarios
 
 #Comprueba que los datos básicos son correctos
+
+NAME_REGEX = re.compile(r'^[A-Za-zÁÉÍÓÚÑáéíóúñ\s]+$')
+DNI_REGEX  = re.compile(r'^\d{8}[A-Za-z]$')
+CP_REGEX   = re.compile(r'^\d{5}$')
+
 @app.post("/usuarios/validar")
 async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db)):
     if db.query(Usuario).filter(Usuario.EMAIL == datos.EMAIL).first():
@@ -28,7 +34,37 @@ async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db
     
     if db.query(Usuario).filter(Usuario.DNI == datos.DNI).first():
         raise HTTPException(status_code=400, detail="El DNI ya está registrado.")
-    
+
+    if not NAME_REGEX.match(datos.NOMBRE):
+        raise HTTPException(
+            status_code=422,
+            detail="El nombre solo puede contener letras y espacios."
+        )
+
+    if not NAME_REGEX.match(datos.APELLIDOS):
+        raise HTTPException(
+            status_code=422,
+            detail="Los apellidos solo pueden contener letras y espacios."
+        )
+
+    if datos.PAIS and not NAME_REGEX.match(datos.PAIS):
+        raise HTTPException(
+            status_code=422,
+            detail="El país solo puede contener letras y espacios."
+        )
+
+    if not DNI_REGEX.match(datos.DNI):
+        raise HTTPException(
+            status_code=422,
+            detail="El DNI debe tener 8 dígitos seguidos de una letra."
+        )
+
+    if not CP_REGEX.match(datos.CODIGO_POSTAL):
+        raise HTTPException(
+            status_code=422,
+            detail="El código postal debe constar de 5 dígitos."
+        )
+
     hoy = date.today()
     edad_minima = hoy.replace(year=hoy.year - 18)
     if datos.FECHA_NACIMIENTO > edad_minima:
@@ -40,13 +76,6 @@ async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db
 #Añade los datos comprobados y la contraseña
 @app.post("/usuarios", response_model=UsuarioResponse)
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
-    db_user_email = db.query(Usuario).filter(Usuario.EMAIL == user.EMAIL).first()
-    if db_user_email:
-        raise HTTPException(status_code=400, detail="El email ya está registrado.")
-
-    db_user_dni = db.query(Usuario).filter(Usuario.DNI == user.DNI).first()
-    if db_user_dni:
-        raise HTTPException(status_code=400, detail="El DNI ya está registrado.")
     
     hashed_password = pwd_context.hash(user.CONTRASEÑA)
     db_user = Usuario(
@@ -58,7 +87,8 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         APELLIDOS=user.APELLIDOS,
         FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
         PAIS=user.PAIS,
-        CODIGO_POSTAL=user.CODIGO_POSTAL
+        CODIGO_POSTAL=user.CODIGO_POSTAL,
+        ROL=user.ROL
     )
     try:        
         db.add(db_user)
@@ -77,14 +107,19 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Usuario no encontrado")    
     return db_user
 
+def get_usuario_dni(db: Session, dni: str):
+    db_user = db.query(Usuario).filter(Usuario.DNI == dni).first()
+    return db_user
+
+
 #Inicio de sesión - Comprueba usuario y contraseña
-@app.post("/usuarios/login", response_model=UsuarioLoginResponse)
+@app.post("/usuarios/login", response_model=UsuarioResponse)
 async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
     user = db.query(Usuario).filter(Usuario.DNI == data.DNI).first()
     if not user or not pwd_context.verify(data.CONTRASEÑA, user.CONTRASEÑA):
         raise HTTPException(401, "DNI o contraseña incorrectos")
 
-    return UsuarioLoginResponse(
+    return UsuarioResponse(
         tipo="usuario",
         ID_USUARIO=user.ID_USUARIO,
         EMAIL=user.EMAIL,
@@ -94,7 +129,8 @@ async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
         TELEFONO=user.TELEFONO,
         FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
         PAIS=user.PAIS,
-        CODIGO_POSTAL=user.CODIGO_POSTAL
+        CODIGO_POSTAL=user.CODIGO_POSTAL,
+        ROL=user.ROL
     )
     
 #Editar perfil de usuario

@@ -47,14 +47,14 @@ class UsuarioBase(BaseModel):
 
 class UsuarioCreate(UsuarioBase):
     CONTRASEÑA: str 
+    ROL: int
 
 class UsuarioResponse(UsuarioBase):
     ID_USUARIO: int
+    ROL: int
 
 class UsuarioLoginRequest(BaseModel):
     DNI: str
     CONTRASEÑA: str
 
-class UsuarioLoginResponse(UsuarioResponse):
-    tipo: Literal["usuario"]
 
