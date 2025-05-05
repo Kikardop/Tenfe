@@ -18,6 +18,7 @@ export default function ButtonEntrar({ dni, contraseña }) {
 
       sessionStorage.setItem("rol", ROL);
       sessionStorage.setItem("usuario_id", ID_USUARIO);
+      sessionStorage.setItem("access_token", userData.access_token);
 
 
       if (ROL === 1) {

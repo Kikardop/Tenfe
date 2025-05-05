@@ -20,4 +20,4 @@ class Viaje(Base):
     origen = relationship("Estacion",foreign_keys=[ORIGEN], back_populates="origen")
     destino = relationship("Estacion",foreign_keys=[DESTINO], back_populates="destino")
     tren = relationship("Tren", back_populates="viaje")
-    billete = relationship("Billete", back_populates="viaje")
+    billete = relationship("Billete", back_populates="viaje", cascade="all, delete-orphan", passive_deletes=True)

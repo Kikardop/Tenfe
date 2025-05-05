@@ -41,10 +41,10 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         # 2a) Si estaba CANCELADO, lo “reactivamos”
         if existing.ESTADO == "CANCELADO":
             existing.ESTADO      = "CONFIRMADO"
-            existing.FECHA_COMPRA = datetime.utcnow().date()       # ← actualizamos fecha de compra
-            db.commit()                                           # ← sólo commit, NO db.add()
+            existing.FECHA_COMPRA = datetime.utcnow().date()       
+            db.commit()                                       
             db.refresh(existing)
-            return existing                                       # ← devolvemos EL MISMO registro
+            return existing                                    
 
         # 2b) Si no estaba cancelado, devolvemos conflicto
         raise HTTPException(
@@ -59,12 +59,12 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db)):
         ID_VIAJE      = billete.ID_VIAJE,
         VAGON         = billete.VAGON,
         ASIENTO       = billete.ASIENTO,
-        FECHA_COMPRA  = billete.FECHA_COMPRA,                  # ← opcional: usar la fecha que envía el cliente
+        FECHA_COMPRA  = billete.FECHA_COMPRA,                  
         PRECIO_PAGADO = billete.PRECIO_PAGADO,
         ESTADO        = billete.ESTADO,
     )
     try:
-        db.add(nuevo)                                         # ← sólo aquí añadimos un nuevo objeto
+        db.add(nuevo)                                        
         db.commit()
         db.refresh(nuevo)
         return nuevo

@@ -111,6 +111,7 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
 #Obtener usuario por DNI - Comprueba usuario
 def get_usuario_dni(db: Session, dni: str):
     db_user = db.query(Usuario).filter(Usuario.DNI == dni).first()
+    return db_user
 
 
 

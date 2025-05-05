@@ -69,6 +69,24 @@ export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
   return await response.json();
 };
 
+export const buscar_viajes_administrador = async ({ origen, destino, fecha }) => {
+  const params = new URLSearchParams();
+  if (origen)  params.append("origen", origen);
+  if (destino) params.append("destino", destino);
+  if (fecha) {
+    const f = new Date(fecha).toISOString().split("T")[0];
+    params.append("fecha", f);
+  }
+
+  const url =
+    `${apiBaseUrl}/viajes` +
+    (params.toString() ? `?${params.toString()}` : "");
+  const resp = await fetch(url);
+
+  if (!resp.ok) throw new Error("No se encontraron viajes.");
+  return resp.json();
+};
+
 //4. Crear usuario o administrador
 //4.1 comprobar datos básicos usuario
 
@@ -176,3 +194,11 @@ export async function obtener_trenes() {
   if (!res.ok) throw new Error('Error cargando trenes');
   return await res.json();
 }
+
+//12. Eliminar viaje
+export const eliminar_viaje = async (id) => {
+  const resp = await fetch(`${apiBaseUrl}/viajes/${id}`, {
+    method: "DELETE"
+  });
+  if (!resp.ok) throw new Error("Error al eliminar viaje");
+};

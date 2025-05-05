@@ -1,15 +1,17 @@
 from fastapi import FastAPI, APIRouter, HTTPException, Depends
 from sqlalchemy.orm import Session
 from datetime import date
-from typing import List
+from typing import List, Optional
 from urllib.parse import unquote
 import sqlalchemy
 from fastapiFolder.main import app
 from fastapiFolder.database import get_db
-from .models  import Viaje
-from .schemas import ViajeCreate, ViajeResponse
+from tenfe.src.app.viaje.models  import Viaje
+from tenfe.src.app.viaje.schemas import ViajeCreate, ViajeResponse
 from tenfe.src.app.estacion.models import Estacion
 from tenfe.src.app.tren.models      import Tren
+from tenfe.src.app.billete.models import Billete
+
 
 
 #En este archivo se implementan las funciones que atenderán cada 
@@ -73,20 +75,40 @@ async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = D
     
     return db_viajes
 
+#Buscar viajes por origen o destino o fecha
+@app.get("/viajes", response_model=List[ViajeResponse])
+def search_viajes(
+    origen:  Optional[str] = None,
+    destino: Optional[str] = None,
+    fecha:   Optional[date] = None,
+    db: Session = Depends(get_db),
+):
+    q = db.query(Viaje)
+    if origen:
+        q = q.filter(Viaje.ORIGEN  == origen)
+    if destino:
+        q = q.filter(Viaje.DESTINO == destino)
+    if fecha:
+        q = q.filter(Viaje.FECHA   == fecha)
+    return q.all()
+
 #Eliminar Viajes
-@app.delete("/viajes/{trip_id}")
-async def delete_viaje(trip_id: int,  db: Session = Depends(get_db)):
-    db_viaje= db.query(Viaje).filter(Viaje.ID_VIAJE==trip_id).first
-    if not db_viaje:
-        raise HTTPException(status_code=404, detail="Viaje no encontrado")
-    
-    try:
-        db.delete(db_viaje)
-        db.commit()
-        return {"message": f"Viaje con ID {trip_id} eliminado correctamente"}
-    except sqlalchemy.exc.SQLAlchemyError as e:
-        db.rollback()
-        return {"error": str(e), "status_code": 400}
+@app.delete("/viajes/{trip_id}", response_model=None, status_code=200)
+def delete_viaje(trip_id: int, db: Session = Depends(get_db)):
+    db.query(Billete) \
+      .filter(Billete.ID_VIAJE == trip_id) \
+      .update({ "ESTADO": "CANCELADO" }, synchronize_session=False)
+
+    deleted = db.query(Viaje) \
+      .filter(Viaje.ID_VIAJE == trip_id) \
+      .delete(synchronize_session=False)
+
+    if not deleted:
+        raise HTTPException(404, "Viaje no encontrado")
+
+    db.commit()
+    return { "message": f"Viaje con ID {trip_id} eliminado correctamente" }
+
         
 #Modificar viaje
 @app.put("/viajes/{trip_id}", response_model=ViajeResponse)

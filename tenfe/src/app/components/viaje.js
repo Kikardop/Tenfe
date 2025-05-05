@@ -1,6 +1,6 @@
 "use client"
 
-export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccionado }) {
+export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccionado, onEliminar }) {
   const { ID_VIAJE, ORIGEN, DESTINO, FECHA, PRECIO, HORA } = viaje
 
   // Determinar si este viaje es de ida o vuelta basado en la URL actual y el contexto
@@ -177,8 +177,10 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
             </label>
           )}
 
-          {mode === "admin" && (
-            <button className="bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition-colors duration-200">
+          {mode === "admin" && onEliminar && (
+            <button 
+            onClick={() => onEliminar(ID_VIAJE)}
+            className="bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition-colors duration-200">
               Eliminar
             </button>
           )}
