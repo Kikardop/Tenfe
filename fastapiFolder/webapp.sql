@@ -312,8 +312,12 @@ CREATE TABLE `USUARIO` (
 
 
 INSERT INTO `USUARIO` (`ID_USUARIO`, `DNI`, `EMAIL`, `NOMBRE`, `APELLIDOS`, `FECHA_NACIMIENTO`, `PAIS`, `CODIGO_POSTAL`, `TELEFONO`, `CONTRASEÑA`,`ROL`) VALUES
-(1, '99999999X', 'admin@example.com', 'Admin', 'Principal', '1980-05-05', 'España', '28010', '600123456', '$2b$12$8oOyWdApY5ygAWjvvcuXd.pTbaUxQBc/f9.XWudA4VY7Rc79e15Ly', 1);
-
+(1,'99999999X','admin@example.com','$2b$12$8oOyWdApY5ygAWjvvcuXd.pTbaUxQBc/f9.XWudA4VY7Rc79e15Ly','600123456','Admin','Principal','1980-05-05','España','28010',1),
+(2,'87654321Z','admin2@gmail.com','$2b$12$Ml9r9YoFW37/o2jjaH7sN.d9XIxhZddh3XwsnHH2vAtjP.iZYHXpK','666666666','admin','secundario','1999-02-02','','23123',1),
+(3,'77001122Z','lcc00099@gmail.com','$2b$12$HJuUGdPuy.WF6leT0yLQVOEcdzxOry7HG8ZAoDPN9f31C/ti6Fcq.','666111222','Lucía','Cámara Castillo','2001-11-09','','29001',0),
+(4,'77142434A','user@gmail.com','$2b$12$8qXLjtDIHULgMIJgDebv6eW8.Yig3Z9OnTvBIjpyfASE.9OYl3YMG','666554433','usuario','básico','1996-11-09','','23123',0),
+(5,'26154848Z','mcastro@gmail.com','$2b$12$lZFPMJ54kMgbIbywXkJvgOm.UvsZ.66dhnCfJun.5lovVlgijQbAa','666666666','Manuel','Castro Parra','1961-09-04','España','26145',0),
+(6,'77020504S','anto123@gmail.com','$2b$12$NHQbE/67eZodS49SulmRkOnkkvbdXz3FL.D.KIQ7dgWjh21wDAuP.','752415263','Antonio','Anguita Ruiz','2001-10-26','España','29001',0);
 
 -- --------------------------------------------------------
 
