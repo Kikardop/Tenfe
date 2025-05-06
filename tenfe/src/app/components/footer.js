@@ -2,7 +2,7 @@ import { FaFacebook, FaTwitter, FaInstagram } from 'react-icons/fa';
 
 export default function Footer() {
   return (
-    <footer className="mt-auto p-4 bg-blue-600 text-white flex justify-between items-center rounded-lg shadow-md">
+    <footer className="mt-auto p-4 bg-blue-600 text-white flex justify-between items-center">
       <div className="text-center">
         <p>&copy; Tenfe</p>
       </div>

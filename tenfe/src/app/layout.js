@@ -1,8 +1,8 @@
-//La Navbar se importa aquí por que quiero que esté en todas las páginas
 import './globals.css';
 import Navbar from './components/navbar';
 import { monstserrat } from './components/fuentes';
 import Footer from './components/footer';
+
 export const metadata = {
   title: 'Tenfe',
   description: 'Aplicación de reserva de trenes',
