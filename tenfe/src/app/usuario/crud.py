@@ -74,7 +74,7 @@ async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db
 
 
 #Añade los datos comprobados y la contraseña
-@app.post("/usuarios/", response_model=UsuarioResponse)
+@app.post("/usuarios", response_model=UsuarioResponse)
 async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
     
     hashed_password = pwd_context.hash(user.CONTRASEÑA)
@@ -99,8 +99,6 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         db.rollback()
         return {"error": str(e), "Error al registrar usuario:": 400}
 
-
-#AQUI SE LLAMA
 #Obtener id usuario - Comrpueba usuario
 @app.get("/usuarios/{user_id}", response_model=UsuarioResponse)
 async def get_usuario(user_id: int, db: Session = Depends(get_db)):
@@ -117,28 +115,27 @@ def get_usuario_dni(db: Session, dni: str):
 
 
 
-##Inicio de sesión - Comprueba usuario y contraseña
-#@app.post("/usuarios/login", response_model=UsuarioResponse)
-#async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
-#    user = db.query(Usuario).filter(Usuario.DNI == data.DNI).first()
-#    if not user or not pwd_context.verify(data.CONTRASEÑA, user.CONTRASEÑA):
-#        raise HTTPException(401, "DNI o contraseña incorrectos")
-#
-#    return UsuarioResponse(
-#        tipo="usuario",
-#        ID_USUARIO=user.ID_USUARIO,
-#        EMAIL=user.EMAIL,
-#        NOMBRE=user.NOMBRE,
-#        APELLIDOS=user.APELLIDOS,
-#        DNI=user.DNI,
-#        TELEFONO=user.TELEFONO,
-#        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
-#        PAIS=user.PAIS,
-#        CODIGO_POSTAL=user.CODIGO_POSTAL,
-#        ROL=user.ROL
-#    )
+#Inicio de sesión - Comprueba usuario y contraseña
+@app.post("/usuarios/login", response_model=UsuarioResponse)
+async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
+    user = db.query(Usuario).filter(Usuario.DNI == data.DNI).first()
+    if not user or not pwd_context.verify(data.CONTRASEÑA, user.CONTRASEÑA):
+        raise HTTPException(401, "DNI o contraseña incorrectos")
 
- #AQUI SE LLAMA   
+    return UsuarioResponse(
+        tipo="usuario",
+        ID_USUARIO=user.ID_USUARIO,
+        EMAIL=user.EMAIL,
+        NOMBRE=user.NOMBRE,
+        APELLIDOS=user.APELLIDOS,
+        DNI=user.DNI,
+        TELEFONO=user.TELEFONO,
+        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
+        PAIS=user.PAIS,
+        CODIGO_POSTAL=user.CODIGO_POSTAL,
+        ROL=user.ROL
+    )
+    
 #Editar perfil de usuario
 @app.put("/usuarios/{user_id}", response_model=UsuarioResponse)
 async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
@@ -163,8 +160,7 @@ async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depend
     except sqlalchemy.exc.SQLAlchemyError as e:
         db.rollback()
         return {"error": str(e), "status_code": 400}
-
-#AQUI SE LLAMA
+        
 #Eliminar perfil de usuario
 @app.delete("/usuarios/{user_id}")
 async def delete_usuario(user_id: int, db: Session = Depends(get_db)):

@@ -5,6 +5,13 @@ const apiBaseUrl = config.apiBaseUrl;
 
 // 1. Obtener datos del usuario
 export const get_user_data = async (idUsuario) => {
+  
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    throw new Error("No se ha encontrado el token de autenticación.");
+  }
+  
   const response = await fetch(`${apiBaseUrl}/usuarios/${idUsuario}`);
   return await response.json();
 };
