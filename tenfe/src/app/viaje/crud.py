@@ -19,6 +19,7 @@ from tenfe.src.app.billete.models import Billete
 
 #CRUD VIAJES -------------------------------------------------------------------------------------------------------------------------------
 
+#AQUI SE LLAMA admin
 #Añadir viajes
 @app.post("/viajes/", response_model=ViajeResponse)
 async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
@@ -56,7 +57,7 @@ async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
         db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
 
-
+#AQUI SE LLAMA user
 #Obtener viaje dado un id_viaje
 @app.get("/viajes/{trip_id}", response_model=ViajeResponse)
 async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
@@ -66,7 +67,7 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
      
     return db_trip
 
-
+#AQUI SE LLAMA user
 #Buscar viajes por origen, destino y fecha
 @app.get("/viajes/buscar/{origen}/{destino}/{fecha}", response_model=List[ViajeResponse])
 async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = Depends(get_db)):
@@ -75,6 +76,7 @@ async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = D
     
     return db_viajes
 
+#AQUI SE LLAMA user
 #Buscar viajes por origen o destino o fecha
 @app.get("/viajes", response_model=List[ViajeResponse])
 def search_viajes(
@@ -92,6 +94,7 @@ def search_viajes(
         q = q.filter(Viaje.FECHA   == fecha)
     return q.all()
 
+#AQUI SE LLAMA admin
 #Eliminar Viajes
 @app.delete("/viajes/{trip_id}", response_model=None, status_code=200)
 def delete_viaje(trip_id: int, db: Session = Depends(get_db)):

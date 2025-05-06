@@ -16,9 +16,9 @@ export default function ButtonEntrar({ dni, contraseña }) {
       // determinar tipo según rol: 1 = admin, 0 = usuario
       ROL === 1 ? "administrador" : "usuario";
 
-      sessionStorage.setItem("rol", ROL);
-      sessionStorage.setItem("usuario_id", ID_USUARIO);
-      sessionStorage.setItem("access_token", userData.access_token);
+      //sessionStorage.setItem("rol", ROL);
+      //sessionStorage.setItem("usuario_id", ID_USUARIO);
+      localStorage.setItem("access_token", userData.access_token);
 
 
       if (ROL === 1) {

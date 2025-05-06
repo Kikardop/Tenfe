@@ -68,7 +68,7 @@ async def is_valid_user(
     user = get_usuario_dni(db, user_info.get('DNI'))
     if user is None:
         raise credentials_exception
-    return User(**user.__dict__)
+    return Usuario(**user.__dict__)
 
 async def is_admin_user(
     current_user: Annotated[UsuarioBase, Depends(is_valid_user)],

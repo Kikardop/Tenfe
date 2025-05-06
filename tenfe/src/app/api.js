@@ -130,16 +130,25 @@ export async function create_usuario(usuario) {
 
 //5. iniciar sesión
   export async function login_usuario(dni, contraseña) {
-    const response = await fetch(`${apiBaseUrl}/usuarios/login`, {
+    const formData = new URLSearchParams();
+    formData.append('username', dni);
+    formData.append('password', contraseña);
+  
+    const response = await fetch(`${apiBaseUrl}/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ DNI: dni, CONTRASEÑA: contraseña })
+      headers: { 
+        "Content-Type": "application/x-www-form-urlencoded" 
+      },
+      body: formData
     });
   
     if (!response.ok) {
       throw new Error("DNI o contraseña incorrectos");
     }
-    return await response.json();
+  
+    const { access_token, token_type } = await response.json();
+    localStorage.setItem("token", access_token);
+    return access_token;
   }
 
 
