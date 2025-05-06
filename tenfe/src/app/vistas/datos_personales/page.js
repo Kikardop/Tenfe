@@ -1,13 +1,33 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function DatosPersonales() {
-  const userData = {
-    nombre: "Juan Pérez",
-    telefono: "+34 123 456 789",
-    email: "juan.perez@example.com",
-    dni: "12345678A",
-  };
+  const [userData, setUserData] = useState(null);
+  const router = useRouter();
+
+  useEffect(() => {
+    // Check if the user is signed in
+    const usuarioId = sessionStorage.getItem("usuario_id");
+    const nombre = sessionStorage.getItem("nombre");
+    const telefono = sessionStorage.getItem("telefono");
+    const email = sessionStorage.getItem("email");
+    const dni = sessionStorage.getItem("dni");
+
+    if (!usuarioId) {
+      // Redirect to inicio_sesion if not signed in
+      router.push("/vistas/inicio_sesion");
+    } else {
+      // Set user data if signed in
+      setUserData({ nombre, telefono, email, dni });
+    }
+  }, [router]);
+
+  if (!userData) {
+    // Show a loading state while checking session
+    return <div>Cargando...</div>;
+  }
 
   return (
     <div className="flex flex-col min-h-screen">
