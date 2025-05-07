@@ -4,6 +4,7 @@ import { get_user_data, get_billetes_usuario } from "@/app/api"
 import Buscador from "@/app/components/buscador"
 import CarnetUsuario from "@/app/components/carnetUsuario"
 import HistorialUsuario from "@/app/components/historialUsuario"
+import { token } from "@/app/api";
 
 export default function Home() {
   // Estado para almacenar los datos del usuario y el historial de billetes
@@ -63,7 +64,7 @@ export default function Home() {
             <p className="text-red-600">{error}</p>
           </div>
         ) : userData ? (
-          <CarnetUsuario userData={userData} />
+          <CarnetUsuario />
         ) : (
           <div className="rounded-xl shadow-md p-6 bg-white">
             <p className="text-red-600">No se pudieron cargar los datos del usuario</p>

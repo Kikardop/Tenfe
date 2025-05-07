@@ -18,6 +18,9 @@ class UsuarioBase(BaseModel):
     PAIS: str
     CODIGO_POSTAL: str
 
+    class Config:
+        orm_mode = True
+
     
     @validator("DNI")
     def validar_dni(cls, v):

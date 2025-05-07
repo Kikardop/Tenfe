@@ -1,48 +1,47 @@
 "use client"
-import { create_billete } from "@/app/api"
+import { create_billete, get_user_data } from "@/app/api"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, useEffect  } from "react"
 
-export default function ButtonAceptar({ userId, viajes, vagon, asiento, onSuccess }) {
-  const router = useRouter()
+export default function ButtonAceptar({ viajes, vagon, asiento, onSuccess }) {
   const [loading, setLoading] = useState(false)
-
+  
   const handleClick = async () => {
+
     try {
+
+      const user = await get_user_data();
+      
       setLoading(true)
 
-      // Obtener la fecha actual en formato ISO (YYYY-MM-DD)
+      const userId = userData.ID_USUARIO
       const fechaActual = new Date().toISOString().split("T")[0]
 
-      // Crear billete(s) según el tipo de viaje
-      const promises = viajes.map((viaje, idx) => {
-        const cuerpo = {
-          ID_USUARIO: userId,
-          ID_VIAJE: viaje.ID_VIAJE,
-          VAGON: idx === 0 ? vagon.ida : vagon.vuelta,
-          ASIENTO: idx === 0 ? asiento.ida : asiento.vuelta,
-          PRECIO_PAGADO: viaje.PRECIO,
-          ESTADO: "CONFIRMADO",
-          FECHA_COMPRA: fechaActual, // Añadimos la fecha de compra
-        }
-        return create_billete(cuerpo)
-      })
+      const payloads = viajes.map((viaje, idx) => ({
+        ID_USUARIO: user.ID_USUARIO,
+        ID_VIAJE:      viaje.ID_VIAJE,
+        VAGON:         idx === 0 ? vagon.ida   : vagon.vuelta,
+        ASIENTO:       idx === 0 ? asiento.ida : asiento.vuelta,
+        PRECIO_PAGADO: viaje.PRECIO,
+        ESTADO:        "CONFIRMADO",
+        FECHA_COMPRA:  fechaActual,
+      }))
 
-      const nuevosBilletes = await Promise.all(promises)
+      console.log(
+        "Payloads para billetes:\n" +
+        JSON.stringify(payloads, null, 2)
+      )
 
-      // Mostrar mensaje de éxito
+      const nuevosBilletes = await Promise.all(
+        payloads.map(cuerpo => create_billete(cuerpo))
+      )
+
       alert("Reserva pagada con éxito")
 
-      // Limpiar datos de sessionStorage que ya no necesitamos
       if (typeof window !== "undefined") {
-        try {
-          sessionStorage.removeItem("viajeSeleccionado")
-          sessionStorage.removeItem("viajeVueltaSeleccionado")
-          sessionStorage.removeItem("viajeSeleccionadoIda")
-          sessionStorage.removeItem("viajeSeleccionadoVuelta")
-        } catch (e) {
-          console.error("Error al limpiar sessionStorage:", e)
-        }
+        sessionStorage.removeItem("viajeSeleccionado")
+        sessionStorage.removeItem("viajeSeleccionadoIda")
+        sessionStorage.removeItem("viajeSeleccionadoVuelta")
       }
 
       onSuccess(nuevosBilletes)

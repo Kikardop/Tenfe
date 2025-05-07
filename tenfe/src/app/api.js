@@ -3,7 +3,7 @@ import config from './config';
 const apiBaseUrl = config.apiBaseUrl;
 
 // 0. Obtener el token de autenticación
-function token() {
+export function token() {
   const token = localStorage.getItem('access_token');
   if (!token) throw new Error('No authentication token found');
   return {
@@ -180,8 +180,8 @@ export async function create_usuario_admin(usuario) {
   
     const response = await fetch(`${apiBaseUrl}/login`, {
       method: "POST",
-      headers: { 
-        "Content-Type": "application/x-www-form-urlencoded" 
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded"
       },
       body: formData
     });
@@ -190,8 +190,9 @@ export async function create_usuario_admin(usuario) {
       throw new Error("DNI o contraseña incorrectos");
     }
   
-    const access_token = await response.json();
+    const { access_token } = await response.json();
     localStorage.setItem("access_token", access_token);
+
     const userData = await get_user_data();
     return userData;
   }
@@ -201,7 +202,7 @@ export async function create_usuario_admin(usuario) {
 export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRECIO_PAGADO, ESTADO = 'CONFIRMADO',FECHA_COMPRA }) {
   const resp = await fetch(`${apiBaseUrl}/billetes`, {
     method: 'POST',
-    headers: token(),
+    headers: token(), 
     body: JSON.stringify({
       ID_USUARIO,
       ID_VIAJE,
@@ -213,8 +214,11 @@ export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRE
     })
   });
   if (!resp.ok){
-    const error = await resp.json().catch(() => null);
-    throw new Error('No se pudo crear el billete');
+    //const error = await resp.json().catch(() => ({}));
+    //throw new Error(`No se pudo crear el billete: ${JSON.stringify(error)}`);
+    const validation = await resp.json().catch(() => ({}));
+    console.error("Errores de validación al crear billete:\n", JSON.stringify(validation, null, 2));
+    throw new Error(`No se pudo crear el billete: ${JSON.stringify(validation)}`);
   } 
 
   return await resp.json();

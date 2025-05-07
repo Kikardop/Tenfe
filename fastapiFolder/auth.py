@@ -39,7 +39,7 @@ def login_user(db: Session, dni: str, password: str):
     if user and pwd_context.verify(password, user.CONTRASEÑA):
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = create_access_token(
-        data={"sub": user.DNI, "role": user.ROL, "id": user.ID_USUARIO}, expires_delta=access_token_expires) 
+        data={"DNI": user.DNI, "ROL": user.ROL, "ID_USUARIO": user.ID_USUARIO}, expires_delta=access_token_expires) 
 
         return Token(access_token=access_token, token_type="bearer")
 
@@ -70,7 +70,8 @@ async def is_valid_user(
     user = get_usuario_dni(db, user_info.get('DNI'))
     if user is None:
         raise credentials_exception
-    return Usuario(**user.__dict__)
+    return user
+    #return Usuario(**user.__dict__)
 
 async def is_admin_user(
     current_user: Annotated[Usuario, Depends(is_valid_user)],

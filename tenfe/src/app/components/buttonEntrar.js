@@ -10,9 +10,14 @@ export default function ButtonEntrar({ dni, contraseña }) {
 
     try {
       const userData = await login_usuario(dni, contraseña);
-      const { ROL } = userData; // Desestructuración para obtener el rol del usuario
-      // determinar tipo según rol: 1 = admin, 0 = usuario
-      ROL === 1 ? "administrador" : "usuario";
+      console.log("Usuario tras login:", userData.ROL);
+
+      const { ROL } = userData; 
+
+      // convierto a número, independientemente de si venía "1" o 1
+      const rolNum = typeof ROL === "string"
+        ? parseInt(ROL, 10)
+        : ROL;
 
       if (ROL === 1) {
         router.push("/vistas/opcion_admin");

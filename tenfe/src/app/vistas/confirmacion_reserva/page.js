@@ -4,6 +4,8 @@ import Billete from "@/app/components/billete"
 import ButtonAceptar from "@/app/components/buttonAceptar"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+import { get_user_data } from "@/app/api"
+
 
 export default function ConfirmacionReserva() {
   const [viajes, setViajes] = useState([])
@@ -18,16 +20,16 @@ export default function ConfirmacionReserva() {
     // Verificar que estamos en el navegador antes de acceder a sessionStorage
     if (typeof window === "undefined") return
 
+    const tipo = sessionStorage.getItem("tipoViaje")
+
     try {
-      const tipo = sessionStorage.getItem("tipoViaje")
-      const storedId = sessionStorage.getItem("usuario_id")
-
-      if (!storedId) {
-        console.error("No se encontró ID de usuario")
-        return
-      }
-
-      setUserId(Number.parseInt(storedId, 10))
+      get_user_data()
+        .then(user => {
+          setUserId(user.ID_USUARIO);
+        })
+        .catch(err => {
+          console.error("No se pudo obtener usuario:", err);
+        });
 
       if (tipo === "idaVuelta") {
         // Para viajes de ida y vuelta
@@ -146,7 +148,6 @@ export default function ConfirmacionReserva() {
               <p className="text-2xl font-bold text-red-600">{precioTotal.toFixed(2)} €</p>
             </div>
             <ButtonAceptar
-              userId={userId}
               viajes={viajes}
               vagon={vagon}
               asiento={asiento}

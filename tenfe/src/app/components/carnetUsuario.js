@@ -1,8 +1,21 @@
 "use client";
 
+import { get_user_data } from "@/app/api";
+import { useEffect, useState } from "react";
+export default function CarnetUsuario() {
 
+  const [userData, setUserData] = useState(null);
+  const [error, setError] = useState(null);
 
-export default function CarnetUsuario({ userData }) {
+  useEffect(() => {
+    get_user_data()
+      .then(data => setUserData(data))
+      .catch(err => {
+        console.error("Error cargando usuario:", err);
+        setError("No se pudo cargar la información del usuario.");
+      });
+  }, []);
+
 // Verificar que userData existe y tiene las propiedades necesarias
 if (!userData || !userData.NOMBRE) {
   return (

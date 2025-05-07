@@ -84,7 +84,7 @@ async def update_billete_estado(id_ticket: str, estado: Literal['CONFIRMADO', 'C
     db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
     if not db_billete:
         raise HTTPException(status_code=404, detail="Billete no encontrado")
-    if current_user.role != 1 and current_user.ID_USUARIO != db_billete.ID_USUARIO:
+    if current_user.ROL != 1 and current_user.ID_USUARIO != db_billete.ID_USUARIO:
             raise HTTPException(status_code=403, detail="No autorizado")
     db_billete.ESTADO = estado
 
@@ -119,7 +119,7 @@ async def get_billete(id_ticket: str, db: Session = Depends(get_db),current_user
     db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
     if not db_billete:
         raise HTTPException(status_code=404, detail="Billete no encontrado")
-    if current_user.role != 1 and current_user.ID_USUARIO != db_billete.ID_USUARIO:
+    if current_user.ROL != 1 and current_user.ID_USUARIO != db_billete.ID_USUARIO:
             raise HTTPException(status_code=403, detail="No autorizado")
     return db_billete
     
@@ -129,7 +129,7 @@ async def get_billetes_usuario( db: Session = Depends(get_db),current_user: Usua
     db_billetes = db.query(Billete).filter(Billete.ID_USUARIO == current_user.ID_USUARIO).all()
     if not db_billetes:
         raise HTTPException(status_code=404, detail="No se encontraron billetes para este usuario")
-    if current_user.role != 1 and not all(
+    if current_user.ROL != 1 and not all(
                                 billete.ID_USUARIO == current_user.ID_USUARIO
                                 for billete in db_billetes):
                                     raise HTTPException(status_code=403, detail="No autorizado")

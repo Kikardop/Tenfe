@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import ButtonBuscar from "./buttonBuscar"
+import { obtener_estaciones} from "@/app/api"; 
 
 export default function Buscador() {
   const [origen, setOrigen] = useState("")
@@ -9,6 +10,23 @@ export default function Buscador() {
   const [fecha, setFecha] = useState("")
   const [fechaVuelta, setFechaVuelta] = useState("")
   const [tipoViaje, setTipoViaje] = useState("soloIda")
+  const [estaciones, setEstaciones] = useState([]);
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+      async function fetchEstaciones() {
+        try {
+          const data = await obtener_estaciones();
+          // Orden alfabético
+          data.sort((a, b) => a.NOMBRE.localeCompare(b.NOMBRE));
+          setEstaciones(data);
+        } catch (err) {
+          console.error("Error cargando estaciones:", err);
+          setError("No se pudieron cargar las estaciones");
+        }
+      }
+      fetchEstaciones();
+    }, []);
 
   return (
     <div className="rounded-xl shadow-md p-6 bg-white mb-6">
@@ -16,23 +34,33 @@ export default function Buscador() {
       <div className="flex flex-col md:flex-row gap-4 mb-4">
         <div className="flex-1">
           <label className="block text-sm font-medium text-gray-700 mb-1">Origen</label>
-          <input
-            type="text"
-            placeholder="Ciudad de origen"
+          <select
             value={origen}
-            className="w-full border border-gray-300 rounded-lg p-3 h-12 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent"
             onChange={(e) => setOrigen(e.target.value)}
-          />
+            className="w-full border border-gray-300 rounded-lg p-3 h-12 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+          >
+            <option value="">-- Origen --</option>
+            {estaciones.map((est) => (
+              <option key={est.CODIGO_POSTAL} value={est.NOMBRE}>
+                {est.NOMBRE}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="flex-1">
           <label className="block text-sm font-medium text-gray-700 mb-1">Destino</label>
-          <input
-            type="text"
-            placeholder="Ciudad de destino"
+          <select
             value={destino}
-            className="w-full border border-gray-300 rounded-lg p-3 h-12 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent"
             onChange={(e) => setDestino(e.target.value)}
-          />
+            className="w-full border border-gray-300 rounded-lg p-3 h-12 text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-transparent"
+          >
+            <option value="">-- Destino --</option>
+            {estaciones.map((est) => (
+              <option key={est.CODIGO_POSTAL + "-dest"} value={est.NOMBRE}>
+                {est.NOMBRE}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
       <div className="flex flex-col md:flex-row gap-4 mb-4">
