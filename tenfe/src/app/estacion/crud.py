@@ -2,10 +2,12 @@ from typing import List
 from fastapi import FastAPI, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
+from fastapiFolder.auth import is_admin_user, is_valid_user
 from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.estacion.models import  Estacion
 from tenfe.src.app.estacion.schemas import EstacionCreate, EstacionResponse
+from tenfe.src.app.usuario.schemas import UsuarioBase
 
 
 
@@ -13,7 +15,7 @@ from tenfe.src.app.estacion.schemas import EstacionCreate, EstacionResponse
 #llamada a la API. 
 
 @app.post("/estaciones/", response_model=EstacionResponse)
-async def create_estacion(estacion: EstacionCreate, db: Session = Depends(get_db)):
+async def create_estacion(estacion: EstacionCreate, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_admin_user)):
     db_estacion = Estacion(**estacion.dict())
     try:
         db.add(db_estacion)
@@ -25,6 +27,6 @@ async def create_estacion(estacion: EstacionCreate, db: Session = Depends(get_db
     
 
 @app.get("/estaciones/", response_model=List[EstacionResponse])
-async def get_estaciones(db: Session = Depends(get_db)):
+async def get_estaciones(db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
     return db.query(Estacion).all()
 

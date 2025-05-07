@@ -1,6 +1,7 @@
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
+from fastapiFolder.auth import is_admin_user, is_valid_user
 from fastapiFolder.main import app
 from fastapiFolder.database import get_db
 from tenfe.src.app.usuario.models import Usuario
@@ -88,7 +89,33 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
         FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
         PAIS=user.PAIS,
         CODIGO_POSTAL=user.CODIGO_POSTAL,
-        ROL=user.ROL
+        ROL=0
+    )
+    try:        
+        db.add(db_user)
+        db.commit()
+        db.refresh(db_user)
+        return db_user
+    except sqlalchemy.exc.SQLAlchemyError as e:
+        db.rollback()
+        return {"error": str(e), "Error al registrar usuario:": 400}
+    
+
+@app.post("/usuarios/admin", response_model=UsuarioResponse)
+async def create_usuario_admin(user: UsuarioCreate, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_admin_user)):
+    
+    hashed_password = pwd_context.hash(user.CONTRASEÑA)
+    db_user = Usuario(
+        DNI=user.DNI,
+        EMAIL=user.EMAIL,
+        CONTRASEÑA=hashed_password,
+        TELEFONO=user.TELEFONO,
+        NOMBRE=user.NOMBRE,
+        APELLIDOS=user.APELLIDOS,
+        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
+        PAIS=user.PAIS,
+        CODIGO_POSTAL=user.CODIGO_POSTAL,
+        ROL=1
     )
     try:        
         db.add(db_user)
@@ -101,7 +128,9 @@ async def create_usuario(user: UsuarioCreate, db: Session = Depends(get_db)):
 
 #Obtener id usuario - Comrpueba usuario
 @app.get("/usuarios/{user_id}", response_model=UsuarioResponse)
-async def get_usuario(user_id: int, db: Session = Depends(get_db)):
+async def get_usuario(user_id: int, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
+    if current_user.role != 1 and current_user.ID_USUARIO != user_id:
+        raise HTTPException(status_code=403, detail="No autorizado")
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
         raise HTTPException(status_code=401, detail="Usuario no encontrado")    
@@ -111,6 +140,8 @@ async def get_usuario(user_id: int, db: Session = Depends(get_db)):
 #Obtener usuario por DNI - Comprueba usuario
 def get_usuario_dni(db: Session, dni: str):
     db_user = db.query(Usuario).filter(Usuario.DNI == dni).first()
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")
     return db_user
 
 
@@ -138,7 +169,9 @@ async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
     
 #Editar perfil de usuario
 @app.put("/usuarios/{user_id}", response_model=UsuarioResponse)
-async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db)):
+async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
+    if current_user.role != 1 and current_user.ID_USUARIO != user_id:
+        raise HTTPException(status_code=403, detail="No autorizado")
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
@@ -163,7 +196,9 @@ async def update_usuario(user_id: int, user: UsuarioCreate, db: Session = Depend
         
 #Eliminar perfil de usuario
 @app.delete("/usuarios/{user_id}")
-async def delete_usuario(user_id: int, db: Session = Depends(get_db)):
+async def delete_usuario(user_id: int, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
+    if current_user.role != 1 and current_user.ID_USUARIO != user_id:
+        raise HTTPException(status_code=403, detail="No autorizado")
     db_user = db.query(Usuario).filter(Usuario.ID_USUARIO == user_id).first()
     if not db_user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")

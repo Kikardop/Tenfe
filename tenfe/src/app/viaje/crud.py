@@ -4,8 +4,10 @@ from datetime import date
 from typing import List, Optional
 from urllib.parse import unquote
 import sqlalchemy
+from fastapiFolder.auth import is_admin_user, is_valid_user
 from fastapiFolder.main import app
 from fastapiFolder.database import get_db
+from tenfe.src.app.usuario.schemas import UsuarioBase
 from tenfe.src.app.viaje.models  import Viaje
 from tenfe.src.app.viaje.schemas import ViajeCreate, ViajeResponse
 from tenfe.src.app.estacion.models import Estacion
@@ -22,8 +24,9 @@ from tenfe.src.app.billete.models import Billete
 #AQUI SE LLAMA admin
 #Añadir viajes
 @app.post("/viajes/", response_model=ViajeResponse)
-async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
+async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_admin_user)):
 
+    
     db_trip_origen = db.query(Estacion).filter(Estacion.NOMBRE == trip.ORIGEN).first()
     if not db_trip_origen:
         raise HTTPException(status_code=402, detail="La ciudad de origen no existe.")
@@ -60,7 +63,7 @@ async def create_viaje(trip: ViajeCreate, db: Session = Depends(get_db)):
 #AQUI SE LLAMA user
 #Obtener viaje dado un id_viaje
 @app.get("/viajes/{trip_id}", response_model=ViajeResponse)
-async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
+async def get_viajes(trip_id: int, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
     if not db_trip:
         raise HTTPException(status_code=401, detail="Viaje no encontrado")
@@ -70,7 +73,7 @@ async def get_viajes(trip_id: int, db: Session = Depends(get_db)):
 #AQUI SE LLAMA user
 #Buscar viajes por origen, destino y fecha
 @app.get("/viajes/buscar/{origen}/{destino}/{fecha}", response_model=List[ViajeResponse])
-async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = Depends(get_db)):
+async def get_viajes_odf(origen: str, destino: str,fecha : date, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
     print(origen, destino, fecha)
     db_viajes = db.query(Viaje).filter(Viaje.ORIGEN == origen, Viaje.DESTINO == destino, Viaje.FECHA == fecha).all()
     
@@ -84,6 +87,7 @@ def search_viajes(
     destino: Optional[str] = None,
     fecha:   Optional[date] = None,
     db: Session = Depends(get_db),
+    current_user: UsuarioBase = Depends(is_admin_user)
 ):
     q = db.query(Viaje)
     if origen:
@@ -97,7 +101,7 @@ def search_viajes(
 #AQUI SE LLAMA admin
 #Eliminar Viajes
 @app.delete("/viajes/{trip_id}", response_model=None, status_code=200)
-def delete_viaje(trip_id: int, db: Session = Depends(get_db)):
+def delete_viaje(trip_id: int, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_admin_user)):
     db.query(Billete) \
       .filter(Billete.ID_VIAJE == trip_id) \
       .update({ "ESTADO": "CANCELADO" }, synchronize_session=False)
@@ -115,7 +119,7 @@ def delete_viaje(trip_id: int, db: Session = Depends(get_db)):
         
 #Modificar viaje
 @app.put("/viajes/{trip_id}", response_model=ViajeResponse)
-async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(get_db)):
+async def update_viaje(trip_id: int, trip: ViajeCreate, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_admin_user)):
     db_trip = db.query(Viaje).filter(Viaje.ID_VIAJE == trip_id).first()
     if not db_trip:
         raise HTTPException(status_code=404, detail="Viaje no encontrado")

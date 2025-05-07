@@ -5,6 +5,7 @@ import jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
 from tenfe.src.app.usuario.crud import get_usuario_dni
+from tenfe.src.app.usuario.models import Usuario
 
 # This is the configuration for generating token hash
 SECRET_KEY = "67c82b6b6b49e47fff1a8b51915ad0daf262c4cb4a69795af9ac90f03ecae10b"

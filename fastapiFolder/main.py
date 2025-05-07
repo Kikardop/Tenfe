@@ -51,14 +51,17 @@ from tenfe.src.app.usuario import schemas as user_schemas
 
 
 @app.get("/usuarios/", response_model=List[user_schemas.UsuarioBase])
-async def read_users(skip: int = 0, limit: int = 100,
-                    db: Session = Depends(get_db),
-                    _: user_schemas.UsuarioBase = Depends(is_admin_user)):
-    return user_crud.get_usuario(db, skip, limit)
+async def read_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db),_:
+    user_schemas.UsuarioBase = Depends(is_admin_user)):
+    return user_crud.get_usuario(skip,db)
 
 @app.get("/usuarios/{user_id}", response_model=user_schemas.UsuarioBase)
 def read_user(user_id: int, db: Session = Depends(get_db),
     current_user: user_schemas.UsuarioBase = Depends(is_valid_user)):
     if current_user.id != user_id:
         raise HTTPException(status_code=403, detail="Forbidden")
-    return user_crud.get_usuario(db, user_id)
+    return user_crud.get_usuario(user_id, db)
+
+@app.get("/me", response_model=user_schemas.UsuarioBase)
+async def read_current_user(current_user: user_schemas.UsuarioBase = Depends(is_valid_user)):
+    return current_user

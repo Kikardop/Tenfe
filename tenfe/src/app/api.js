@@ -2,23 +2,33 @@ import config from './config';
 
 const apiBaseUrl = config.apiBaseUrl;
 
+// 0. Obtener el token de autenticación
+function token() {
+  const token = localStorage.getItem('access_token');
+  if (!token) throw new Error('No authentication token found');
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${token}`,
+  };
+}
+
 
 // 1. Obtener datos del usuario
-export const get_user_data = async (idUsuario) => {
-  
-  const token = localStorage.getItem("token");
-
-  if (!token) {
-    throw new Error("No se ha encontrado el token de autenticación.");
-  }
-  
-  const response = await fetch(`${apiBaseUrl}/usuarios/${idUsuario}`);
-  return await response.json();
+export const get_user_data = async () => {
+  const resp = await fetch(`${apiBaseUrl}/me`, {
+    method: 'GET',
+    headers: token(),
+  });
+  if (!resp.ok) throw new Error('No autorizado');
+  return resp.json();
 };
 
 // 2. Obtener todos los billetes del usuario (historial)
-export const get_billetes_usuario = async (idUsuario) => {
-  const response = await fetch(`${apiBaseUrl}/billetes/usuarios/${idUsuario}`);
+export const get_billetes_usuario = async () => {
+  const response = await fetch(`${apiBaseUrl}/billetes/usuarios/`,{
+    method: 'GET',
+    headers: token(),
+  });
   if (response.status === 404) {
     return [];
   }
@@ -32,7 +42,10 @@ export const get_billetes_usuario = async (idUsuario) => {
 
 // 2.1 Obtener un billete específico
 export const get_billete = async (idBillete) => {
-  const response = await fetch(`${apiBaseUrl}/billetes/${idBillete}`);
+  const response = await fetch(`${apiBaseUrl}/billetes/${idBillete}`,{
+    method: 'GET',
+    headers: token(),
+  });
   if (!response.ok) {
     throw new Error("No se encontró el billete.");
   }
@@ -41,7 +54,10 @@ export const get_billete = async (idBillete) => {
 
 // 2.2 Obtener un viaje específico
 export const get_viaje = async (idViaje) => {
-  const response = await fetch(`${apiBaseUrl}/viajes/${idViaje}`);
+  const response = await fetch(`${apiBaseUrl}/viajes/${idViaje}`,{
+    method: 'GET',
+    headers: token(),
+  });
   if (!response.ok) {
     // Si el servidor devuelve 404 o error
     const error = await response.json().catch(() => ({}));
@@ -52,9 +68,10 @@ export const get_viaje = async (idViaje) => {
 
 export const update_billete_estado = async (idTicket, estado) => {
   const resp = await fetch(
-    `${apiBaseUrl}/billetes/${idTicket}/estado?estado=${estado}`,
-    { method: 'PUT' }
-  );
+    `${apiBaseUrl}/billetes/${idTicket}/estado?estado=${estado}`,{
+      method: 'PUT',
+      headers: token(),
+    });
   if (!resp.ok) {
     const error = await resp.json().catch(() => ({}));
     throw new Error(error.detail || 'No se pudo actualizar el estado del billete');
@@ -67,7 +84,9 @@ export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
   const formattedDate = new Date(fecha).toISOString().split("T")[0];
   const encodedOrigen  = encodeURIComponent(origen.trim());
   const encodedDestino = encodeURIComponent(destino.trim());
-  const response = await fetch(`${apiBaseUrl}/viajes/buscar/${encodedOrigen}/${encodedDestino}/${formattedDate}`);
+  const response = await fetch(`${apiBaseUrl}/viajes/buscar/${encodedOrigen}/${encodedDestino}/${formattedDate}`,{
+    headers: token(),
+  });
   
   if (!response.ok) {
     throw new Error("No se encontraron viajes.");
@@ -88,7 +107,9 @@ export const buscar_viajes_administrador = async ({ origen, destino, fecha }) =>
   const url =
     `${apiBaseUrl}/viajes` +
     (params.toString() ? `?${params.toString()}` : "");
-  const resp = await fetch(url);
+  const resp = await fetch(url,{
+    headers: token(),
+  });
 
   if (!resp.ok) throw new Error("No se encontraron viajes.");
   return resp.json();
@@ -134,6 +155,21 @@ export async function create_usuario(usuario) {
   return await response.json();
 };
 
+export async function create_usuario_admin(usuario) {
+  const response = await fetch(`${apiBaseUrl}/usuarios/admin`, {
+    method: "POST",
+    headers: token()
+    ,
+    body: JSON.stringify(usuario),
+  });
+
+  if (!response.ok) {
+    throw new Error("Error al registrar el usuario.");
+  }
+
+  return await response.json();
+};
+
 
 //5. iniciar sesión
   export async function login_usuario(dni, contraseña) {
@@ -163,7 +199,7 @@ export async function create_usuario(usuario) {
 export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRECIO_PAGADO, ESTADO = 'CONFIRMADO',FECHA_COMPRA }) {
   const resp = await fetch(`${apiBaseUrl}/billetes`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: token(),
     body: JSON.stringify({
       ID_USUARIO,
       ID_VIAJE,
@@ -187,7 +223,7 @@ export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRE
 export async function crear_viaje(viaje) {
   const response = await fetch(`${apiBaseUrl}/viajes/`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: token(),
     body: JSON.stringify(viaje),
   });
   if (!response.ok) {
@@ -199,14 +235,20 @@ export async function crear_viaje(viaje) {
 
 // 10. Obtener todas las estaciones
 export async function obtener_estaciones() {
-  const res = await fetch(`${apiBaseUrl}/estaciones/`);
+  const res = await fetch(`${apiBaseUrl}/estaciones/`, {
+    method: 'GET',
+    headers: token(),
+  });
   if (!res.ok) throw new Error('Error cargando estaciones');
   return await res.json();
 }
 
 // 11. Obtener todos los trenes
 export async function obtener_trenes() {
-  const res = await fetch(`${apiBaseUrl}/trenes/`);
+  const res = await fetch(`${apiBaseUrl}/trenes/`, {
+    method: 'GET',
+    headers: token(),
+  });
   if (!res.ok) throw new Error('Error cargando trenes');
   return await res.json();
 }
@@ -214,7 +256,8 @@ export async function obtener_trenes() {
 //12. Eliminar viaje
 export const eliminar_viaje = async (id) => {
   const resp = await fetch(`${apiBaseUrl}/viajes/${id}`, {
-    method: "DELETE"
+    method: 'DELETE',
+    headers: token(),
   });
   if (!resp.ok) throw new Error("Error al eliminar viaje");
 };
