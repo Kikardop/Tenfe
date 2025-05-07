@@ -47,7 +47,7 @@ export default function ButtonBuscar({ origen, destino, fecha, tipoViaje, fechaV
 
       // Solo ida
       if (resultadoIda.length > 0) {
-        sessionStorage.setItem("resultadoViaje", JSON.stringify(resultadoIda));
+        sessionStorage.setItem("resultadoIda", JSON.stringify(resultadoIda));
         sessionStorage.setItem("tipoViaje", tipoViaje);
         router.push("/vistas/reserva_viajes");
       } else {

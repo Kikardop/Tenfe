@@ -8,16 +8,6 @@ export default function AdminOpciones() {
   const router = useRouter();
   const [nombre, setNombre] = useState("");
 
-  useEffect(() => {
-
-    const rol = sessionStorage.getItem("rol");
-    console.log("ROL:", rol);
-    if (rol !== "1") {
-      router.replace("/vistas/inicio_sesion");
-      return;
-    }
-
-  }, [router]);
 
   return (
 <div  className="min-h-screen flex flex-col items-center justify-center space-y-6 bg-gray-50">

@@ -146,26 +146,27 @@ def get_usuario_dni(db: Session, dni: str):
 
 
 
-#Inicio de sesión - Comprueba usuario y contraseña
-@app.post("/usuarios/login", response_model=UsuarioResponse)
-async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
-    user = db.query(Usuario).filter(Usuario.DNI == data.DNI).first()
-    if not user or not pwd_context.verify(data.CONTRASEÑA, user.CONTRASEÑA):
-        raise HTTPException(401, "DNI o contraseña incorrectos")
 
-    return UsuarioResponse(
-        tipo="usuario",
-        ID_USUARIO=user.ID_USUARIO,
-        EMAIL=user.EMAIL,
-        NOMBRE=user.NOMBRE,
-        APELLIDOS=user.APELLIDOS,
-        DNI=user.DNI,
-        TELEFONO=user.TELEFONO,
-        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
-        PAIS=user.PAIS,
-        CODIGO_POSTAL=user.CODIGO_POSTAL,
-        ROL=user.ROL
-    )
+#Inicio de sesión - Comprueba usuario y contraseña
+#@app.post("/usuarios/login", response_model=UsuarioResponse)
+#async def get_login(data: UsuarioLoginRequest, db: Session = Depends(get_db)):
+#    user = db.query(Usuario).filter(Usuario.DNI == data.DNI).first()
+#    if not user or not pwd_context.verify(data.CONTRASEÑA, user.CONTRASEÑA):
+#        raise HTTPException(401, "DNI o contraseña incorrectos")
+#
+#    return UsuarioResponse(
+#        tipo="usuario",
+#        ID_USUARIO=user.ID_USUARIO,
+#        EMAIL=user.EMAIL,
+#        NOMBRE=user.NOMBRE,
+#        APELLIDOS=user.APELLIDOS,
+#        DNI=user.DNI,
+#        TELEFONO=user.TELEFONO,
+#        FECHA_NACIMIENTO=user.FECHA_NACIMIENTO,
+#        PAIS=user.PAIS,
+#        CODIGO_POSTAL=user.CODIGO_POSTAL,
+#        ROL=user.ROL
+#    )
     
 #Editar perfil de usuario
 @app.put("/usuarios/{user_id}", response_model=UsuarioResponse)

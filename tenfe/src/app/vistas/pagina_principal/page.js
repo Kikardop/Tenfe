@@ -9,32 +9,30 @@ export default function Home() {
   // Estado para almacenar los datos del usuario y el historial de billetes
   const [userData, setUserData] = useState(null)
   const [historial, setHistorial] = useState([])
-  const [idUsuario, setIdUsuario] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // 1) Al montar el componente, leemos el ID de sessionStorage
+  // 1) Al montar el componente, leemos el ID de localStorage
   useEffect(() => {
-    // Verificar que estamos en el navegador antes de acceder a sessionStorage
+    // Verificar que estamos en el navegador antes de acceder a localStorage
     if (typeof window === "undefined") return
 
-    const storedId = sessionStorage.getItem("usuario_id")
-    if (storedId) {
-      setIdUsuario(storedId)
-      console.log("ID de usuario:", storedId)
+    const token = localStorage.getItem("access_token")
+    if (token) {
+      console.log("Token de usuario:", token)
     } else {
       setLoading(false)
-      setError("No se encontró ID de usuario en la sesión")
+      setError("No se encontró token de usuario en la sesión")
     }
   }, [])
 
   useEffect(() => {
-    if (!idUsuario) return // Esperamos a tener el ID
+    if (!token) return // Esperamos a tener el Token
 
     const fetchData = async () => {
       try {
         setLoading(true)
-        const [usuario, billetes] = await Promise.all([get_user_data(idUsuario), get_billetes_usuario(idUsuario)])
+        const [usuario, billetes] = await Promise.all([get_user_data(), get_billetes_usuario()])
 
         console.log("Datos de usuario recibidos:", usuario)
         setUserData(usuario)
@@ -48,7 +46,7 @@ export default function Home() {
     }
 
     fetchData()
-  }, [idUsuario])
+  }, [token])
 
   return (
     <div className="max-w-4xl mx-auto p-4">

@@ -81,6 +81,7 @@ export const update_billete_estado = async (idTicket, estado) => {
 
 // 3. Buscar viajes
 export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
+  sessionStorage.clear();
   const formattedDate = new Date(fecha).toISOString().split("T")[0];
   const encodedOrigen  = encodeURIComponent(origen.trim());
   const encodedDestino = encodeURIComponent(destino.trim());
@@ -189,9 +190,10 @@ export async function create_usuario_admin(usuario) {
       throw new Error("DNI o contraseña incorrectos");
     }
   
-    const { access_token, token_type } = await response.json();
-    localStorage.setItem("token", access_token);
-    return access_token;
+    const access_token = await response.json();
+    localStorage.setItem("access_token", access_token);
+    const userData = await get_user_data();
+    return userData;
   }
 
 

@@ -7,7 +7,13 @@ from pydantic import BaseModel, EmailStr
 from datetime import date
 from sqlalchemy.orm import Session
 from fastapiFolder.database import *
-
+# Incluir las rutas del CRUD
+from tenfe.src.app.viaje import crud as viaje_crud
+from tenfe.src.app.billete import crud as billete_crud
+from tenfe.src.app.estacion import crud as estacion_crud
+from tenfe.src.app.tren import crud as tren_crud
+from tenfe.src.app.usuario import crud as user_crud
+from tenfe.src.app.usuario import schemas as user_schemas
 
 
 #Para probar poner: uvicorn fastapiFolder.main:app --reload
@@ -41,13 +47,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
     return login_user(db, form_data.username, form_data.password)
 
-# Incluir las rutas del CRUD
-from tenfe.src.app.viaje import crud as viaje_crud
-from tenfe.src.app.billete import crud as billete_crud
-from tenfe.src.app.estacion import crud as estacion_crud
-from tenfe.src.app.tren import crud as tren_crud
-from tenfe.src.app.usuario import crud as user_crud
-from tenfe.src.app.usuario import schemas as user_schemas
+
 
 
 @app.get("/usuarios/", response_model=List[user_schemas.UsuarioBase])
