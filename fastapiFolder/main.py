@@ -32,7 +32,7 @@ import tenfe.src.app.billete.crud
 import tenfe.src.app.viaje.crud
 import tenfe.src.app.estacion.crud
 import tenfe.src.app.tren.crud
-import tenfe.src.app.usuario.crud
+import tenfe.src.app.usuario.crud 
 import tenfe.src.app.usuario.schemas as user_schemas
 
 

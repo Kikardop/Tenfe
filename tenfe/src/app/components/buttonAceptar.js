@@ -67,10 +67,8 @@ export default function ButtonAceptar({ viajes, vagon, asiento, onSuccess }) {
         sessionStorage.removeItem("viajeSeleccionadoIda")
         sessionStorage.removeItem("viajeSeleccionadoVuelta")
       }
-
-      sessionStorage.removeItem("viajeSeleccionado");          
-      sessionStorage.removeItem("viajeSeleccionadoIda");       
-      sessionStorage.removeItem("viajeSeleccionadoVuelta");   
+      sessionStorage.clear()
+        
 
       onSuccess(nuevosBilletes)
 
