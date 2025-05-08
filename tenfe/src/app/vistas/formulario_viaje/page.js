@@ -60,7 +60,7 @@ export default function CrearViajeAdmin() {
         <select name="ORIGEN" onChange={handleChange} value={formData.ORIGEN}>
           <option value="">Selecciona origen</option>
            {estaciones.map(est => (
-                <option key={est.CODIGO_POSTAL} value={est.NOMBRE}>
+                <option key={est.NOMBRE} value={est.NOMBRE}>
                     {est.NOMBRE}
                 </option>
             ))}
@@ -69,7 +69,7 @@ export default function CrearViajeAdmin() {
         <select name="DESTINO" onChange={handleChange} value={formData.DESTINO}>
           <option value="">Selecciona destino</option>
            {estaciones.map(est => (
-                <option key={est.CODIGO_POSTAL} value={est.NOMBRE}>
+                <option key={est.NOMBRE + "-dest"} value={est.NOMBRE}>
                     {est.NOMBRE}
                 </option>
             ))}

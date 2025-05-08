@@ -52,7 +52,7 @@ export default function BuscadorAdmin({ onBuscar }) {
             >
               <option value="">-- Cualquiera --</option>
               {estaciones.map((est) => (
-                <option key={est.CODIGO_POSTAL} value={est.NOMBRE}>
+                <option key={est.NOMBRE} value={est.NOMBRE}>
                   {est.NOMBRE}
                 </option>
               ))}
@@ -68,7 +68,7 @@ export default function BuscadorAdmin({ onBuscar }) {
             >
               <option value="">-- Cualquiera --</option>
               {estaciones.map((est) => (
-                <option key={est.CODIGO_POSTAL + "-dest"} value={est.NOMBRE}>
+                <option key={est.NOMBRE + "-dest"} value={est.NOMBRE}>
                   {est.NOMBRE}
                 </option>
               ))}
@@ -89,7 +89,7 @@ export default function BuscadorAdmin({ onBuscar }) {
           <div className="flex-none self-end">
             <button
               type="submit"
-              className="w-full bg-red-500 hover:bg-red-600 text-white font-medium
+              className="w-full bg-blue-500 hover:bg-red-600 text-white font-medium
                          py-3 px-6 rounded-lg h-12 transition"
             >
               Buscar
