@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { login_usuario } from "@/app/api";
+import { useEffect, useState } from "react";
+import { get_user_data, login_usuario } from "@/app/api";
 
 export default function ButtonEntrar({ dni, contraseña }) {
   const router = useRouter();
@@ -10,7 +11,7 @@ export default function ButtonEntrar({ dni, contraseña }) {
 
     try {
       const userData = await login_usuario(dni, contraseña);
-      console.log("Usuario tras login:", userData.ROL);
+      console.log("Usuario tras login (con login usuario):", userData.ROL);
 
       const { ROL } = userData; 
 

@@ -1,24 +1,37 @@
 "use client"
 import { create_billete, get_user_data } from "@/app/api"
 import { useRouter } from "next/navigation"
-import { useState, useEffect  } from "react"
+import { useState, useEffect, use  } from "react"
 
 export default function ButtonAceptar({ viajes, vagon, asiento, onSuccess }) {
   const [loading, setLoading] = useState(false)
+
+  const [userData, setUserData] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    get_user_data()
+      .then(data => setUserData(data))
+      .catch(err => {
+        console.error("Error cargando usuario:", err);
+        setError("No se pudo cargar la información del usuario.");
+      });
+  }, []);
+
   
   const handleClick = async () => {
 
     try {
 
-      const user = await get_user_data();
-      
-      setLoading(true)
+      console.log("ID_USUARIO", userData.ID_USUARIO);
+      console.log("ROL", userData.ROL);
 
-      const userId = userData.ID_USUARIO
+      setLoading(true)
+      const userId = userData.ID_USUARIO;
       const fechaActual = new Date().toISOString().split("T")[0]
 
       const payloads = viajes.map((viaje, idx) => ({
-        ID_USUARIO: user.ID_USUARIO,
+        ID_USUARIO: userId,
         ID_VIAJE:      viaje.ID_VIAJE,
         VAGON:         idx === 0 ? vagon.ida   : vagon.vuelta,
         ASIENTO:       idx === 0 ? asiento.ida : asiento.vuelta,
@@ -27,14 +40,25 @@ export default function ButtonAceptar({ viajes, vagon, asiento, onSuccess }) {
         FECHA_COMPRA:  fechaActual,
       }))
 
-      console.log(
-        "Payloads para billetes:\n" +
-        JSON.stringify(payloads, null, 2)
+      payloads.forEach((p, i) =>
+        console.log(`Payload ${i}: ID_VIAJE =`, p.ID_VIAJE)
       )
+
 
       const nuevosBilletes = await Promise.all(
         payloads.map(cuerpo => create_billete(cuerpo))
-      )
+      );
+      
+      // Fusiona los datos de viaje que tenías en `viajes` con la respuesta del API
+      const billetesConViaje = nuevosBilletes.map((b, idx) => ({
+        ...b,          // campos que devuelve el endpoint (ID_TICKET, ID_VIAJE, …)
+        ...viajes[idx] // tus campos ORIGEN, DESTINO, FECHA, HORA, PRECIO…
+      }));
+      
+      // y luego pasas ya el array combinado al onSuccess
+      onSuccess(billetesConViaje);
+
+
 
       alert("Reserva pagada con éxito")
 
@@ -44,7 +68,13 @@ export default function ButtonAceptar({ viajes, vagon, asiento, onSuccess }) {
         sessionStorage.removeItem("viajeSeleccionadoVuelta")
       }
 
+      sessionStorage.removeItem("viajeSeleccionado");          
+      sessionStorage.removeItem("viajeSeleccionadoIda");       
+      sessionStorage.removeItem("viajeSeleccionadoVuelta");   
+
       onSuccess(nuevosBilletes)
+
+
     } catch (err) {
       console.error("Error al crear los billetes:", err)
       alert("No se pudo confirmar la reserva. Inténtalo de nuevo.")

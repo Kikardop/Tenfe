@@ -41,7 +41,7 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db),c
           .first()
     )
     if existing:
-        if current_user.role != 1 and current_user.ID_USUARIO != existing.ID_USUARIO:
+        if current_user.ROL != 1 and current_user.ID_USUARIO != existing.ID_USUARIO:
             raise HTTPException(status_code=403, detail="No autorizado")
         #Si estaba CANCELADO, lo “reactivamos”
         if existing.ESTADO == "CANCELADO":

@@ -2,6 +2,7 @@
 
 import { get_user_data } from "@/app/api";
 import { useEffect, useState } from "react";
+
 export default function CarnetUsuario() {
 
   const [userData, setUserData] = useState(null);

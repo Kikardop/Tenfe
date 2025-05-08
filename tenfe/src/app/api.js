@@ -81,7 +81,6 @@ export const update_billete_estado = async (idTicket, estado) => {
 
 // 3. Buscar viajes
 export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
-  sessionStorage.clear();
   const formattedDate = new Date(fecha).toISOString().split("T")[0];
   const encodedOrigen  = encodeURIComponent(origen.trim());
   const encodedDestino = encodeURIComponent(destino.trim());
@@ -141,7 +140,7 @@ export const comprobar_datos_basicos_usuarios = async (datos) => {
 
 //4.2 crear usuario con contraseña
 export async function create_usuario(usuario) {
-  const response = await fetch(`${apiBaseUrl}/usuarios/`, {
+  const response = await fetch(`${apiBaseUrl}/usuarios`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

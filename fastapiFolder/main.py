@@ -63,6 +63,6 @@ def read_user(user_id: int, db: Session = Depends(get_db),
         raise HTTPException(status_code=403, detail="Forbidden")
     return user_crud.get_usuario(user_id, db)
 
-@app.get("/me", response_model=user_schemas.UsuarioBase)
+@app.get("/me", response_model=user_schemas.UsuarioResponse)
 async def read_current_user(current_user: user_schemas.UsuarioBase = Depends(is_valid_user)):
     return current_user

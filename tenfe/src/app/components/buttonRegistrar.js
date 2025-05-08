@@ -1,8 +1,9 @@
 
 "use client";
 import { useRouter } from "next/navigation";
-import { create_usuario} from "@/app/api.js"; 
+import { create_usuario, create_usuario_admin, get_user_data} from "@/app/api.js"; 
 import React from 'react';
+import { useState, useEffect } from "react"
 
 export default function ButtonRegistrar({
   NOMBRE,
@@ -16,7 +17,22 @@ export default function ButtonRegistrar({
   CONTRASEÑA,
   CONFIRMAR_CONTRASEÑA
 }) {
-  const router = useRouter();
+    const router = useRouter();
+    const [userData, setUserData] = useState(null);
+    const [errorUser, setErrorUser] = useState(null);
+  
+    useEffect(() => {
+      get_user_data()
+        .then(data => {
+          setUserData(data);
+        })
+        .catch(err => {
+          console.error("Error cargando usuario:", err);
+          setErrorUser("No se pudo cargar la información del usuario.");
+        });
+    }, []);
+
+  const rol = userData?.ROL === 1 ? 1 : 0;
 
   const handleRegistro = async () => {
     if (CONTRASEÑA !== CONFIRMAR_CONTRASEÑA) {
@@ -35,25 +51,22 @@ export default function ButtonRegistrar({
       PAIS,
       CODIGO_POSTAL,
       CONTRASEÑA,
-      ROL: 0
+      ROL: rol
     };
 
     try {
-      const resultado = await create_usuario(datosRegistro);
-      
-      if (resultado) {
-        alert(
-          datosRegistro.ROL === 1
-            ? "Administrador registrado con éxito"
-            : "Usuario registrado con éxito"
-          );
-
-          if(datosRegistro.ROL === 1) {
-            router.push("/vistas/opcion_admin");
-          }
-          else {
-            router.push("/vistas/inicio_sesion");
-          }
+      if(datosRegistro.ROL === 1){
+        const resultado = await create_usuario_admin(datosRegistro);
+        if (resultado) {
+          alert("Administrador registrado con éxito");
+          router.push("/vistas/opcion_admin");
+        }
+      }else{
+        const resultado = await create_usuario(datosRegistro);
+        if (resultado) {
+          alert("Usuario registrado con éxito");
+          router.push("/vistas/pagina_principal");
+        }
       }
     } catch (error) {
       console.error("Error al registrar:", error);

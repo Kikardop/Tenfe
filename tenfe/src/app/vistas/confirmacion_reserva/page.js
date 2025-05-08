@@ -97,51 +97,65 @@ export default function ConfirmacionReserva() {
       <h1 className="text-2xl font-bold text-gray-800">Confirmación de Reserva</h1>
 
       <div className="w-full space-y-6">
-        {!billetes.length
-          ? viajes.map((viaje, idx) => (
-              <div key={idx} className="border border-gray-200 p-6 rounded-lg bg-gray-50">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-bold text-lg text-gray-800">{idx === 0 ? "Viaje de Ida" : "Viaje de Vuelta"}</h3>
-                  <span className="font-bold text-xl text-red-600">{viaje.PRECIO} €</span>
+        {billetes.length > 0 ? (
+          // 1) Tras pulsar "Confirmar Reserva": muestro los billetes de la API
+          billetes.map((b) => (
+            <Billete key={b.ID_TICKET} billete={b} />
+          ))
+        ) : (
+          // 2) Antes de confirmar: muestro la vista previa que tú ya pintabas
+          viajes.map((viaje, idx) => (
+            <div key={idx} className="border border-gray-200 p-6 rounded-lg bg-gray-50">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-lg text-gray-800">
+                  {idx === 0 ? "Viaje de Ida" : "Viaje de Vuelta"}
+                </h3>
+                <span className="font-bold text-xl text-red-600">
+                  {viaje.PRECIO} €
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center">
+                  <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center mr-2 text-white font-bold">
+                    O
+                  </div>
+                  <span className="font-medium text-gray-800">{viaje.ORIGEN}</span>
+                  <span className="mx-2 text-gray-500">→</span>
+                  <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center mr-2 text-white font-bold">
+                    D
+                  </div>
+                  <span className="font-medium text-gray-800">{viaje.DESTINO}</span>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="flex items-center">
-                    <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center mr-2 text-white font-bold">
-                      O
-                    </div>
-                    <span className="font-medium text-gray-800">{viaje.ORIGEN}</span>
-                    <span className="mx-2 text-gray-500">→</span>
-                    <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center mr-2 text-white font-bold">
-                      D
-                    </div>
-                    <span className="font-medium text-gray-800">{viaje.DESTINO}</span>
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <p className="text-sm text-gray-500">Fecha</p>
+                    <p className="font-medium text-black">{viaje.FECHA}</p>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-sm text-gray-500">Fecha</p>
-                      <p className="font-medium text-black">{viaje.FECHA}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Hora de salida</p>
-                      <p className="font-medium text-black">{viaje.HORA}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Vagón</p>
-                      <p className="font-medium text-black">{vagon[idx === 0 ? "ida" : "vuelta"]}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-500">Asiento</p>
-                      <p className="font-medium text-black">{asiento[idx === 0 ? "ida" : "vuelta"]}</p>
-                    </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Hora de salida</p>
+                    <p className="font-medium text-black">{viaje.HORA}</p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Vagón</p>
+                    <p className="font-medium text-black">
+                      {vagon[idx === 0 ? "ida" : "vuelta"]}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Asiento</p>
+                    <p className="font-medium text-black">
+                      {asiento[idx === 0 ? "ida" : "vuelta"]}
+                    </p>
                   </div>
                 </div>
               </div>
-            ))
-          : billetes.map((b) => <Billete key={b.ID_TICKET} billete={b} />)}
+            </div>
+          ))
+        )}
 
-        {!billetes.length && (
+        {billetes.length === 0 && (
           <div className="flex justify-between items-center mt-6">
             <div className="bg-gray-50 p-4 rounded-lg">
               <p className="text-gray-700 font-medium">Precio Total:</p>
