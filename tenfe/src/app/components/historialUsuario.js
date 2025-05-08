@@ -7,17 +7,6 @@ import { update_billete_estado, get_billetes_usuario } from "@/app/api"
 export default function HistorialUsuario({ historial, setHistorial }) {
   const [filtro, setFiltro] = useState("todos")
 
-  useEffect(() => {
-    const fetchHistorial = async () => {
-      try {
-        const todos = await get_billetes_usuario();
-        setHistorial(todos);
-      } catch (err) {
-        console.error(err);
-      }
-    }
-    fetchHistorial();
-  }, []);
 
   // Filtrar billetes según el estado seleccionado
   const billetesFiltrados = !Array.isArray(historial)

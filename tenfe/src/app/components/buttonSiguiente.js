@@ -13,7 +13,7 @@ export default function ButtonSiguiente({ tipoViaje }) {
     try {
       // Para viajes de ida
       if (tipoViaje === "soloIda") {
-        const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionado")
+        const viajeSeleccionado = sessionStorage.getItem("viajeSeleccionadoIda")
 
         if (!viajeSeleccionado) {
           alert("Debes seleccionar un viaje antes de continuar.")
@@ -25,7 +25,7 @@ export default function ButtonSiguiente({ tipoViaje }) {
       }
       // Para viajes de ida y vuelta
       else if (tipoViaje === "idaVuelta") {
-        const viajeSeleccionadoIda = sessionStorage.getItem("viajeSeleccionado")
+        const viajeSeleccionadoIda = sessionStorage.getItem("viajeSeleccionadoIda")
         const viajeSeleccionadoVuelta = sessionStorage.getItem("viajeVueltaSeleccionado")
 
         // Si no hay viaje de ida seleccionado

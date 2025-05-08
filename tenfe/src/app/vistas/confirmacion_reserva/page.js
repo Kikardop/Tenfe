@@ -59,7 +59,7 @@ export default function ConfirmacionReserva() {
         })
       } else {
         // Para viajes de solo ida
-        const soloIdaStr = sessionStorage.getItem("viajeSeleccionado")
+        const soloIdaStr = sessionStorage.getItem("viajeSeleccionadoIda")
 
         if (!soloIdaStr) {
           console.error("No se encontró viaje seleccionado")

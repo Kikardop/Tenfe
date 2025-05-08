@@ -41,7 +41,7 @@ export default function Buscador() {
           >
             <option value="">-- Origen --</option>
             {estaciones.map((est) => (
-              <option key={est.CODIGO_POSTAL} value={est.NOMBRE}>
+              <option key={est.NOMBRE} value={est.NOMBRE}>
                 {est.NOMBRE}
               </option>
             ))}
@@ -56,7 +56,7 @@ export default function Buscador() {
           >
             <option value="">-- Destino --</option>
             {estaciones.map((est) => (
-              <option key={est.CODIGO_POSTAL + "-dest"} value={est.NOMBRE}>
+              <option key={est.NOMBRE + "-dest"} value={est.NOMBRE}>
                 {est.NOMBRE}
               </option>
             ))}

@@ -21,6 +21,7 @@ export default function ButtonBuscar({ origen, destino, fecha, tipoViaje, fechaV
 
     try {
       // Petición de ida
+      sessionStorage.clear();
       const datosIda = { origen, destino, fecha };
       const resultadoIda = await buscarViajesUsuario(datosIda);
 

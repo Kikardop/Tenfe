@@ -63,7 +63,6 @@ export default function ButtonAceptar({ viajes, vagon, asiento, onSuccess }) {
       alert("Reserva pagada con éxito")
 
       if (typeof window !== "undefined") {
-        sessionStorage.removeItem("viajeSeleccionado")
         sessionStorage.removeItem("viajeSeleccionadoIda")
         sessionStorage.removeItem("viajeSeleccionadoVuelta")
       }

@@ -55,15 +55,12 @@ function ReservaViajes() {
     // 2) Leer de sessionStorage
     const rawIda       = sessionStorage.getItem("resultadoIda");
     const rawVuelta    = sessionStorage.getItem("resultadoVuelta");
-    const rawViajeSolo = sessionStorage.getItem("resultadoViaje"); // <- este era tu fallback original
 
     // 3) Decidir cuál usar para la lista de ida
     let datosIda = [];
     if (rawIda) {
       datosIda = JSON.parse(rawIda);
-    } else if (tipo === "soloIda" && rawViajeSolo) {
-      datosIda = JSON.parse(rawViajeSolo);
-    }
+    } 
     setViajesIda(datosIda);
 
     // Si tenemos datos, inicializamos origen/destino/fecha y la semana
@@ -86,7 +83,7 @@ function ReservaViajes() {
     }
 
     // 5) Restaurar selección guardada (tanto ida como vuelta)
-    const selIda = sessionStorage.getItem("viajeSeleccionado");
+    const selIda = sessionStorage.getItem("viajeSeleccionadoIda");
     if (selIda) {
       const v = JSON.parse(selIda);
       setViajeSeleccionado(v.ID_VIAJE);
@@ -115,7 +112,7 @@ function ReservaViajes() {
   
         // 2) RESET DE SELECCIONES Y ESTADO PREVIO
         setViajeSeleccionado(null)
-        sessionStorage.removeItem("viajeSeleccionado")
+        sessionStorage.removeItem("viajeSeleccionadoIda")
         setFecha(formattedIda)
   
         // 3) PETICIÓN DE IDA

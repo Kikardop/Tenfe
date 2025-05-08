@@ -39,7 +39,7 @@ export default function Viaje({ viaje, mode, viajeSeleccionado, setViajeSeleccio
       if (isVueltaTab()) {
         sessionStorage.setItem("viajeVueltaSeleccionado", JSON.stringify(viaje))
       } else {
-        sessionStorage.setItem("viajeSeleccionado", JSON.stringify(viaje))
+        sessionStorage.setItem("viajeSeleccionadoIda", JSON.stringify(viaje))
       }
     } catch (e) {
       console.error("Error al guardar en sessionStorage:", e)
