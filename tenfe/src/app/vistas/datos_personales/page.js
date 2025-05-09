@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { get_user_data } from "@/app/api"; // Asegúrate de tener la función API importada
-import InformacionUsuario from "@/app/components/informacionUsuario"; // Importamos el nuevo componente
+import { get_user_data } from "@/app/api";
+import InformacionUsuario from "@/app/components/informacionUsuario";
 
 export default function DatosPersonales() {
   const [userData, setUserData] = useState(null);
@@ -11,13 +11,11 @@ export default function DatosPersonales() {
   const [error, setError] = useState(null);
   const router = useRouter();
 
-  // Obtener datos del usuario desde la API utilizando el token
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
 
-        // Obtener el token desde localStorage
         const token = localStorage.getItem("access_token");
         if (!token) {
           setError("No se encontró un token de autenticación");
@@ -25,8 +23,7 @@ export default function DatosPersonales() {
           return;
         }
 
-        // Llamar a la API para obtener los datos del usuario
-        const usuario = await get_user_data(); // La función `get_user_data` ya utiliza el token
+        const usuario = await get_user_data();
         setUserData(usuario);
       } catch (error) {
         setError("No se pudo cargar la información del usuario");
@@ -41,28 +38,46 @@ export default function DatosPersonales() {
 
   if (loading) {
     return (
-      <div className="p-6 text-center">Cargando datos del usuario...</div>
+      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+        <div className="text-lg font-semibold text-gray-600">Cargando datos del usuario...</div>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <div className="p-6 text-center text-red-600">{error}</div>
+      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+        <div className="text-lg font-semibold text-red-600">{error}</div>
+      </div>
     );
   }
 
   if (!userData) {
     return (
-      <div className="p-6 text-center">No se encontraron datos del usuario.</div>
+      <div className="flex items-center justify-center min-h-screen bg-gray-100">
+        <div className="text-lg font-semibold text-gray-600">No se encontraron datos del usuario.</div>
+      </div>
     );
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-grow p-8 bg-gray-100">
-        {/* Usamos el componente InformacionUsuario para mostrar los datos principales */}
-        <InformacionUsuario userData={userData} />
+    <div className="flex flex-col min-h-screen bg-gray-50">
+      {/* Encabezado */}
+      <header className="bg-blue-600 text-white py-4 shadow-md">
+        <div className="container mx-auto px-4">
+          <h1 className="text-2xl font-bold">Datos Personales</h1>
+        </div>
+      </header>
+
+      {/* Contenido principal */}
+      <main className="flex-grow container mx-auto px-4 py-8">
+        <div className="bg-white shadow-md rounded-lg p-6">
+          <h2 className="text-xl font-semibold mb-4 text-gray-800">Información del Usuario</h2>
+          {/* Componente para mostrar los datos del usuario */}
+          <InformacionUsuario userData={userData} />
+        </div>
       </main>
+
     </div>
   );
 }
