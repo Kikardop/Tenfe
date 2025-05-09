@@ -7,33 +7,26 @@ import InformacionUsuario from "@/app/components/informacionUsuario"; // Importa
 
 export default function DatosPersonales() {
   const [userData, setUserData] = useState(null);
-  const [idUsuario, setIdUsuario] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const router = useRouter();
 
-  // Obtener ID de usuario desde sessionStorage
+  // Obtener datos del usuario desde la API utilizando el token
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const storedId = sessionStorage.getItem("usuario_id");
-    if (storedId) {
-      setIdUsuario(storedId);
-    } else {
-      setError("No se encontró ID de usuario en la sesión");
-      setLoading(false);
-      router.push("/vistas/inicio_sesion");
-    }
-  }, [router]);
-
-  // Obtener datos del usuario desde la API
-  useEffect(() => {
-    if (!idUsuario) return;
-
     const fetchData = async () => {
       try {
         setLoading(true);
-        const usuario = await get_user_data(idUsuario); // Llamamos a la API para obtener los datos
+
+        // Obtener el token desde localStorage
+        const token = localStorage.getItem("access_token");
+        if (!token) {
+          setError("No se encontró un token de autenticación");
+          router.push("/vistas/inicio_sesion");
+          return;
+        }
+
+        // Llamar a la API para obtener los datos del usuario
+        const usuario = await get_user_data(); // La función `get_user_data` ya utiliza el token
         setUserData(usuario);
       } catch (error) {
         setError("No se pudo cargar la información del usuario");
@@ -44,7 +37,7 @@ export default function DatosPersonales() {
     };
 
     fetchData();
-  }, [idUsuario]);
+  }, [router]);
 
   if (loading) {
     return (
