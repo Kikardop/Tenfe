@@ -54,8 +54,9 @@ export default function Avatar() {
     const handleLogout = () => {
         localStorage.removeItem('access_token'); // Remove the token
         setIsAuthenticated(false); // Update authentication state
+        setIsOpen(false);
         window.dispatchEvent(new Event('authChange')); // Notify other components
-        router.push('/vistas/inicio_sesion'); // Redirect to login page
+        router.push('/'); // Redirect to login page
     };
 
 
