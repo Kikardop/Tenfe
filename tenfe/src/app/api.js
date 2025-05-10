@@ -1,6 +1,6 @@
 import config from './config';
-
-const apiBaseUrl = config.apiBaseUrl;
+//const apiBaseUrl = config.apiBaseUrl; // localhost
+const apiBaseUrl = process.env.NEXT_PUBLIC_API_URL;
 
 // 0. Obtener el token de autenticación
 export function token() {

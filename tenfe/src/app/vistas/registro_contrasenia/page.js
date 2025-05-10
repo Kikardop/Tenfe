@@ -1,55 +1,14 @@
+'use client';
 
-"use client";
-import { useSearchParams } from "next/navigation";
-import React, { useState } from 'react';
-import ButtonRegistrar from '../../components/buttonRegistrar.js';
+import Contrasenia_form from "@/app/components/contrasenia_form";
+import { Suspense } from "react";
+export const dynamic = 'force-dynamic'; 
 
-export default function RegistroContraseña() {
-  const searchParams = useSearchParams();
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
 
-  const formData = {
-    NOMBRE: searchParams.get("NOMBRE"),
-    APELLIDOS: searchParams.get("APELLIDOS"),
-    DNI: searchParams.get("DNI"),
-    EMAIL: searchParams.get("EMAIL"),
-    TELEFONO: searchParams.get("TELEFONO"),
-    FECHA_NACIMIENTO: searchParams.get("FECHA_NACIMIENTO"),
-    PAIS: searchParams.get("PAIS"),
-    CODIGO_POSTAL: searchParams.get("CODIGO_POSTAL"),
-    CONTRASEÑA: password,
-    CONFIRMAR_CONTRASEÑA: confirmPassword,
-  };
-
+export default function RegistroContrasenia() {
   return (
-    <div style={{
-      display: "flex",
-      flexDirection: "column",
-      width: "300px",
-      margin: "auto",
-      gap: "15px",
-      border: "1px solid #ccc",
-      padding: "20px",
-      borderRadius: "8px",
-      backgroundColor: "#f9f9f9",
-      color: "#000"
-    }}>
-      <input
-        type="password"
-        placeholder="Contraseña"
-        onChange={(e) => setPassword(e.target.value)}
-        value={password}
-        style={{ padding: "10px", fontSize: "16px" }}
-      />
-      <input
-        type="password"
-        placeholder="Repite contraseña"
-        onChange={(e) => setConfirmPassword(e.target.value)}
-        value={confirmPassword}
-        style={{ padding: "10px", fontSize: "16px" }}
-      />
-      <ButtonRegistrar {...formData} />
-    </div>
+    <Suspense fallback={<div>Cargando formulario…</div>}>
+      <Contrasenia_form />
+    </Suspense>
   );
 }
