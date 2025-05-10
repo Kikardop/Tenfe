@@ -7,6 +7,7 @@ from pydantic import BaseModel, EmailStr
 from datetime import date
 from sqlalchemy.orm import Session
 from fastapiFolder.database import *
+from fastapi.staticfiles import StaticFiles 
 
 
 
@@ -15,8 +16,8 @@ from fastapiFolder.database import *
 #fastapiFolder.main es la ruta en el proyecto de este archivo main.py y app es el inicializador de fastapi que está mas abajo
 
 
-app = FastAPI(docs_url="/docs", redoc_url="/redoc")
-
+app = FastAPI()
+app.mount("/public", StaticFiles(directory="fastapiFolder/public"), name="public" )
 
 # Habilitar CORS
 app.add_middleware(
