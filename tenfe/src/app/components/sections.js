@@ -1,10 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { get_user_data } from "@/app/api"; // Usa la función existente para obtener los datos del usuario
+
 
 export default function Sections() {
   const router = useRouter();
+  const path = usePathname();
 
   const handleRedirect = async () => {
     const token = localStorage.getItem("access_token");
@@ -30,7 +32,11 @@ export default function Sections() {
         router.push("/vistas/inicio_sesion");
       }
     } else {
-      // Si no hay sesión, redirige a la página de inicio de sesión
+      if (path === "/") {
+        // en home, no hacer nada
+        return;
+      }
+      // en login o registro, volver a home
       router.push("/");
     }
   };

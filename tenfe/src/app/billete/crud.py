@@ -23,7 +23,7 @@ from datetime import datetime, date
 
 #CRUD BILLETES -------------------------------------------------------------------------------------------------------------------------------
 
-#AQUI SE LLAMA is_valid_user
+
 @app.post("/billetes", response_model=BilleteResponse)
 async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
 
@@ -76,7 +76,7 @@ async def create_billete(billete: BilleteCreate, db: Session = Depends(get_db),c
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))
 
-#AQUI SE LLAMA
+
 @app.put("/billetes/{id_ticket}/estado", response_model=BilleteResponse)
 async def update_billete_estado(id_ticket: str, estado: Literal['CONFIRMADO', 'CANCELADO'], db: Session = Depends(get_db),
                                 current_user: UsuarioBase = Depends(is_valid_user)):
@@ -96,7 +96,7 @@ async def update_billete_estado(id_ticket: str, estado: Literal['CONFIRMADO', 'C
         db.rollback()
         return {"error": str(e), "status_code": 400}
     
-#AQUI SE LLAMA ADMIN
+
 @app.delete("/billetes/{id_ticket}")
 async def delete_billete(id_ticket: str, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_admin_user)):
    
@@ -113,7 +113,7 @@ async def delete_billete(id_ticket: str, db: Session = Depends(get_db),current_u
         return {"error": str(e), "status_code": 400}
 
 
-#AQUI SE LLAMA
+
 @app.get("/billetes/{id_ticket}", response_model=BilleteResponse)
 async def get_billete(id_ticket: str, db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
     db_billete = db.query(Billete).filter(Billete.ID_TICKET == id_ticket).first()
@@ -123,7 +123,7 @@ async def get_billete(id_ticket: str, db: Session = Depends(get_db),current_user
             raise HTTPException(status_code=403, detail="No autorizado")
     return db_billete
     
-#AQUI SE LLAMA
+
 @app.get("/billetes/usuarios/", response_model=list[BilleteResponse])
 async def get_billetes_usuario( db: Session = Depends(get_db),current_user: UsuarioBase = Depends(is_valid_user)):
     db_billetes = db.query(Billete).filter(Billete.ID_USUARIO == current_user.ID_USUARIO).all()
