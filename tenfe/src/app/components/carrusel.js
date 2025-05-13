@@ -48,6 +48,7 @@ export default function Carrusel() {
               alt={`Slide ${index + 1}`}
               width={400}
               height={300}
+              unoptimized={true} //Evita la optimización de Next.js para imágenes locales
               style={{
                 width: "100%",
                 height: "300px",
