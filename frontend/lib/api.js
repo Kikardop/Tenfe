@@ -1,6 +1,6 @@
 import config from './config';
 //const apiBaseUrl = config.apiBaseUrl; // localhost
-const apiBaseUrl = "/api"; // webapp.azure.net:8000
+const apiBaseUrl = config.apiBaseUrl; // webapp.azure.net:8000
 
 // 0. Obtener el token de autenticación
 export function token() {
@@ -15,7 +15,7 @@ export function token() {
 
 // 1. Obtener datos del usuario
 export const get_user_data = async () => {
-  const resp = await fetch(`${apiBaseUrl}/me`, {
+  const resp = await fetch(`/api/me`, {
     method: 'GET',
     headers: token(),
   });
@@ -25,7 +25,7 @@ export const get_user_data = async () => {
 
 // 2. Obtener todos los billetes del usuario (historial)
 export const get_billetes_usuario = async () => {
-  const response = await fetch(`${apiBaseUrl}/billetes/usuarios/`,{
+  const response = await fetch(`/api/billetes/usuarios/`,{
     method: 'GET',
     headers: token(),
   });
@@ -42,7 +42,7 @@ export const get_billetes_usuario = async () => {
 
 // 2.1 Obtener un billete específico
 export const get_billete = async (idBillete) => {
-  const response = await fetch(`${apiBaseUrl}/billetes/${idBillete}`,{
+  const response = await fetch(`/api/billetes/${idBillete}`,{
     method: 'GET',
     headers: token(),
   });
@@ -54,7 +54,7 @@ export const get_billete = async (idBillete) => {
 
 // 2.2 Obtener un viaje específico
 export const get_viaje = async (idViaje) => {
-  const response = await fetch(`${apiBaseUrl}/viajes/${idViaje}`,{
+  const response = await fetch(`/api/viajes/${idViaje}`,{
     method: 'GET',
     headers: token(),
   });
@@ -68,7 +68,7 @@ export const get_viaje = async (idViaje) => {
 
 export const update_billete_estado = async (idTicket, estado) => {
   const resp = await fetch(
-    `${apiBaseUrl}/billetes/${idTicket}/estado?estado=${estado}`,{
+    `/api/billetes/${idTicket}/estado?estado=${estado}`,{
       method: 'PUT',
       headers: token(),
     });
@@ -84,7 +84,7 @@ export const buscarViajesUsuario = async ({ origen, destino, fecha }) => {
   const formattedDate = new Date(fecha).toISOString().split("T")[0];
   const encodedOrigen  = encodeURIComponent(origen.trim());
   const encodedDestino = encodeURIComponent(destino.trim());
-  const response = await fetch(`${apiBaseUrl}/viajes/buscar/${encodedOrigen}/${encodedDestino}/${formattedDate}`,{
+  const response = await fetch(`/api/viajes/buscar/${encodedOrigen}/${encodedDestino}/${formattedDate}`,{
     headers: token(),
   });
   
@@ -105,7 +105,7 @@ export const buscar_viajes_administrador = async ({ origen, destino, fecha }) =>
   }
 
   const url =
-    `${apiBaseUrl}/viajes` +
+    `/api/viajes` +
     (params.toString() ? `?${params.toString()}` : "");
   const resp = await fetch(url,{
     headers: token(),
@@ -120,7 +120,7 @@ export const buscar_viajes_administrador = async ({ origen, destino, fecha }) =>
 
 export const comprobar_datos_basicos_usuarios = async (datos) => {
   try{
-  const response = await fetch(`${apiBaseUrl}/usuarios/validar`, {
+  const response = await fetch(`/api/usuarios/validar`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(datos),
@@ -140,7 +140,7 @@ export const comprobar_datos_basicos_usuarios = async (datos) => {
 
 //4.2 crear usuario con contraseña
 export async function create_usuario(usuario) {
-  const response = await fetch(`${apiBaseUrl}/usuarios`, {
+  const response = await fetch(`/api/usuarios`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -156,7 +156,7 @@ export async function create_usuario(usuario) {
 };
 
 export async function create_usuario_admin(usuario) {
-  const response = await fetch(`${apiBaseUrl}/usuarios/admin`, {
+  const response = await fetch(`/api/usuarios/admin`, {
     method: "POST",
     headers: token()
     ,
@@ -177,7 +177,7 @@ export async function create_usuario_admin(usuario) {
     formData.append('username', dni);
     formData.append('password', contraseña);
   
-    const response = await fetch(`${apiBaseUrl}/login`, {
+    const response = await fetch(`/api/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/x-www-form-urlencoded"
@@ -199,7 +199,7 @@ export async function create_usuario_admin(usuario) {
 
 //6. Crear billete
 export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRECIO_PAGADO, ESTADO = 'CONFIRMADO',FECHA_COMPRA }) {
-  const resp = await fetch(`${apiBaseUrl}/billetes`, {
+  const resp = await fetch(`/api/billetes`, {
     method: 'POST',
     headers: token(), 
     body: JSON.stringify({
@@ -226,7 +226,7 @@ export async function create_billete({ ID_USUARIO, ID_VIAJE, VAGON, ASIENTO, PRE
 
 //9. Crear viaje
 export async function crear_viaje(viaje) {
-  const response = await fetch(`${apiBaseUrl}/viajes/`, {
+  const response = await fetch(`/api/viajes/`, {
     method: 'POST',
     headers: token(),
     body: JSON.stringify(viaje),
@@ -240,7 +240,7 @@ export async function crear_viaje(viaje) {
 
 // 10. Obtener todas las estaciones
 export async function obtener_estaciones() {
-  const res = await fetch(`${apiBaseUrl}/estaciones/`, {
+  const res = await fetch(`/api/estaciones/`, {
     method: 'GET',
     headers: token(),
   });
@@ -250,7 +250,7 @@ export async function obtener_estaciones() {
 
 // 11. Obtener todos los trenes
 export async function obtener_trenes() {
-  const res = await fetch(`${apiBaseUrl}/trenes/`, {
+  const res = await fetch(`/api/trenes/`, {
     method: 'GET',
     headers: token(),
   });
@@ -260,7 +260,7 @@ export async function obtener_trenes() {
 
 //12. Eliminar viaje
 export const eliminar_viaje = async (id) => {
-  const resp = await fetch(`${apiBaseUrl}/viajes/${id}`, {
+  const resp = await fetch(`/api/viajes/${id}`, {
     method: 'DELETE',
     headers: token(),
   });
