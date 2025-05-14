@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { crear_viaje } from "@/lib/app/api"; 
+import { crear_viaje } from "../lib/api"; 
 
 export function ButtonCrear({ formData }) {
   const router = useRouter();

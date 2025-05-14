@@ -1,6 +1,6 @@
 'use client';
 
-import Contrasenia_form from "@/app/components/contrasenia_form";
+import Contrasenia_form from "../../../components/contrasenia_form";
 import { Suspense } from "react";
 export const dynamic = 'force-dynamic'; 
 

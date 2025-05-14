@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { login_usuario } from "@/app/lib/api";
+import { login_usuario } from "../lib/api";
 
 export default function ButtonEntrar({ dni, contraseña }) {
   const router = useRouter();

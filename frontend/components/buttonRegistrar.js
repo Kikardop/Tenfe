@@ -1,7 +1,7 @@
 
 "use client";
 import { useRouter } from "next/navigation";
-import { create_usuario, create_usuario_admin, get_user_data} from "@/app/lib/api.js"; 
+import { create_usuario, create_usuario_admin, get_user_data} from "../lib/api.js"; 
 import React from 'react';
 import { useState, useEffect } from "react"
 

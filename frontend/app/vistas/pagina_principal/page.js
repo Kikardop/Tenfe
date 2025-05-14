@@ -1,9 +1,9 @@
 "use client"
 import { useEffect, useState, useCallback } from "react"
-import { get_user_data, get_billetes_usuario } from "@/app/lib/api"
-import Buscador from "@/app/components/buscador"
-import CarnetUsuario from "@/app/components/carnetUsuario"
-import HistorialUsuario from "@/app/components/historialUsuario"
+import { get_user_data, get_billetes_usuario } from "../../../lib/api"
+import Buscador from "../../../components/buscador"
+import CarnetUsuario from "../../../components/carnetUsuario"
+import HistorialUsuario from "../../../components/historialUsuario"
 import { usePathname } from "next/navigation"
 
 export default function Home() {

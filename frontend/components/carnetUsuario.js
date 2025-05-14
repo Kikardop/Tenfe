@@ -1,6 +1,6 @@
 "use client";
 
-import { get_user_data } from "@/app/lib/api";
+import { get_user_data } from "../lib/api";
 import { useEffect, useState } from "react";
 
 export default function CarnetUsuario() {

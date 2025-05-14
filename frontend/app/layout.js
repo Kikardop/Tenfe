@@ -1,7 +1,7 @@
 import '../globals.css';
-import Navbar from '@app/components/navbar';
-import { monstserrat } from '@app/components/fuentes';
-import Footer from '@app/components/footer';
+import Navbar from '../components/navbar';
+import { monstserrat } from '../components/fuentes';
+import Footer from '../components/footer';
 
 export const metadata = {
   title: 'Tenfe',

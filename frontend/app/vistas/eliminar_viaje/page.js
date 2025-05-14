@@ -1,9 +1,9 @@
 "use client";
 
-import BuscadorAdmin from "@/app/components/buscadorAdmin";
+import BuscadorAdmin from "../../../components/buscadorAdmin";
 import React, { useState } from "react";
-import Viaje from "@/app/components/viaje";
-import { eliminar_viaje } from "@/app/lib/api"
+import Viaje from "../../../components/viaje";
+import { eliminar_viaje } from "../../../lib/api"
 
 export default function EliminarViajes() {
   const [viajes, setViajes] = useState([]);

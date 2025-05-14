@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { get_user_data } from "@/app/lib/api";
-import InformacionUsuario from "@/app/components/informacionUsuario";
+import { get_user_data } from "../../../lib/api";
+import InformacionUsuario from "../../../components/informacionUsuario";
 
 export default function DatosPersonales() {
   const [userData, setUserData] = useState(null);

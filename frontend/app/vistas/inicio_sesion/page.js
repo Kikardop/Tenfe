@@ -1,7 +1,7 @@
 "use client";
 
-import Acceso from "@/app/components/acceso";
-import Registro from "@/app/components/registro";
+import Acceso from "../../../components/acceso";
+import Registro from "../../../components/registro";
 
 export default function Home() {
   return (

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, usePathname } from "next/navigation";
-import { get_user_data } from "@/app/lib/api"; // Usa la función existente para obtener los datos del usuario
+import { get_user_data } from "../lib/api"; // Usa la función existente para obtener los datos del usuario
 
 
 export default function Sections() {

@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { ButtonCrear } from "@/app/components/buttonCrear";
-import { obtener_estaciones, obtener_trenes } from "@/app/lib/api";
+import { ButtonCrear } from "../../../components/buttonCrear";
+import { obtener_estaciones, obtener_trenes } from "../../../lib/api";
 
 export default function CrearViajeAdmin() {
   const [formData, setFormData] = useState({ ORIGEN: "", DESTINO: "", MATRICULA: "", FECHA: "", HORA: "", PRECIO: "" });

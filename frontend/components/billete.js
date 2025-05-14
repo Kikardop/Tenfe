@@ -2,9 +2,9 @@
 
 import ButtonDescargar from "./buttonDescargar"
 import ButtonCancelar from "./buttonCancelar"
-import { generarPDF } from "@/app/utils/generarPDF"
+import { generarPDF } from "../utils/generarPDF"
 import { useState, useEffect } from "react"
-import { get_viaje } from "@/app/lib/api"
+import { get_viaje } from "../lib/api"
 
 export default function Billete({ billete, onCancel = () => {} }) {
   const [viajeInfo, setViajeInfo] = useState(null)

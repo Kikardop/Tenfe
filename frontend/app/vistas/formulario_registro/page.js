@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { comprobar_datos_basicos_usuarios } from '@/app/lib/api';
+import { comprobar_datos_basicos_usuarios } from '../../../lib/api';
 
 export default function RegistroBasicoPage() {
   const router = useRouter();

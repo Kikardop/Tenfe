@@ -2,7 +2,7 @@
 
 import Billete from "./billete"
 import { useState, useEffect } from "react"
-import { update_billete_estado, get_billetes_usuario } from "@/app/lib/api"
+import { update_billete_estado, get_billetes_usuario } from "../lib/api"
 
 export default function HistorialUsuario({ historial, setHistorial }) {
   const [filtro, setFiltro] = useState("todos")

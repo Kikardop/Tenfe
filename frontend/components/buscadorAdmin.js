@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { obtener_estaciones, buscar_viajes_administrador } from "@/app/lib/api"; 
+import { obtener_estaciones, buscar_viajes_administrador } from "../lib/api"; 
 
 export default function BuscadorAdmin({ onBuscar }) {
   const [origen, setOrigen] = useState("");

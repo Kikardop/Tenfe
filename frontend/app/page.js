@@ -1,5 +1,5 @@
 "use client";
-import Carrusel from '@app/components/carrusel';
+import Carrusel from '../components/carrusel';
 import Link from "next/link";
 import React, { useEffect } from "react";
 

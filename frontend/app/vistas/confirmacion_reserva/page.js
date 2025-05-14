@@ -1,10 +1,10 @@
 "use client"
 
-import Billete from "@/app/components/billete"
-import ButtonAceptar from "@/app/components/buttonAceptar"
+import Billete from "../../../components/billete"
+import ButtonAceptar from "../../../components/buttonAceptar"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { get_user_data } from "@/app/lib/api"
+import { get_user_data } from "../../../lib/api"
 
 
 export default function ConfirmacionReserva() {

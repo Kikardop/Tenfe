@@ -1,5 +1,5 @@
 "use client"
-import { create_billete, get_user_data } from "@/app/lib/api"
+import { create_billete, get_user_data } from "../lib/api"
 import { useRouter } from "next/navigation"
 import { useState, useEffect, use  } from "react"
 

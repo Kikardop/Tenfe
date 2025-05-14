@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import ButtonBuscar from "./buttonBuscar"
-import { obtener_estaciones} from "@/app/lib/api"; 
+import { obtener_estaciones} from "../lib/api"; 
 
 export default function Buscador() {
   const [origen, setOrigen] = useState("")

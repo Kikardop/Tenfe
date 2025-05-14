@@ -1,8 +1,8 @@
 "use client"
 import { useState, useEffect } from "react"
-import { buscarViajesUsuario } from "@/app/lib/api"
-import Viaje from "@/app/components/viaje"
-import ButtonSiguiente from "@/app/components/buttonSiguiente"
+import { buscarViajesUsuario } from "../../../lib/api"
+import Viaje from "../../../components/viaje"
+import ButtonSiguiente from "../../../components/buttonSiguiente"
 
 function ReservaViajes() {
   const [viajesIda, setViajesIda] = useState([])
