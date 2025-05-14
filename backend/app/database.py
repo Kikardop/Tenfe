@@ -4,25 +4,9 @@ from sqlalchemy.orm import sessionmaker
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-
-app = FastAPI()
-
-origins = [
-    "http://localhost:3000"
-]
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-
 # Database configuration
 #SQLALCHEMY_DATABASE_URL = "mysql+pymysql://webapp:admin@localhost/webapp"
-SQLALCHEMY_DATABASE_URL = "mysql+pymysql://root:admin@localhost/webapp"
+SQLALCHEMY_DATABASE_URL = "mysql+pymysql://usuario:contrasena123@mysql-db:3306/webapp"
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

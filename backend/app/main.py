@@ -1,3 +1,4 @@
+# pylint: disable=no-member
 from typing import List
 from datetime import date
 from fastapi import FastAPI, HTTPException, Depends
@@ -6,7 +7,7 @@ from typing import Optional
 from pydantic import BaseModel, EmailStr
 from datetime import date
 from sqlalchemy.orm import Session
-from backend.app.database import *
+from .database import *
 from fastapi.staticfiles import StaticFiles 
 
 
@@ -29,13 +30,13 @@ app.add_middleware(
 )
 
 # Incluir las rutas del CRUD
-import backend.app.billete.crud
-import backend.app.viaje.crud
-import backend.app.estacion.crud
-import backend.app.tren.crud
-import backend.app.usuario.crud 
-import backend.app.usuario.schemas as user_schemas
-from backend.app.usuario import crud as user_crud
+import app.billete.crud
+import app.viaje.crud
+import app.estacion.crud
+import app.tren.crud
+import app.usuario.crud 
+import app.usuario.schemas as user_schemas
+from app.usuario import crud as user_crud
 
 
 @app.get("/")
@@ -43,7 +44,7 @@ def read_root():
     return {"message": "¡Hola, Mundo!"}
 
 # Authentication
-from backend.app.auth import login_user, Token, is_admin_user, is_valid_user
+from app.auth import login_user, Token, is_admin_user, is_valid_user
 from fastapi.security import OAuth2PasswordRequestForm
 
 

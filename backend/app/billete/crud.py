@@ -5,14 +5,14 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
-from backend.app.auth import is_admin_user, is_valid_user
-from backend.app.main import app
-from backend.app.database import get_db
-from backend.app.billete.models import Billete
-from backend.app.billete.schemas import BilleteCreate, BilleteResponse
-from backend.app.usuario.schemas import UsuarioBase
-from backend.app.viaje.models import Viaje
-from backend.app.usuario.models import Usuario
+from app.auth import is_admin_user, is_valid_user
+from app.main import app
+from app.database import get_db
+from app.billete.models import Billete
+from app.billete.schemas import BilleteCreate, BilleteResponse
+from app.usuario.schemas import UsuarioBase
+from app.viaje.models import Viaje
+from app.usuario.models import Usuario
 from datetime import datetime, date
 
 

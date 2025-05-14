@@ -1,8 +1,8 @@
 from sqlalchemy import Column, Integer, String, Date, Float, ForeignKey
 from sqlalchemy.orm import relationship
-from backend.app.database import Base
-from backend.app.estacion.models import Estacion
-from backend.app.tren.models import Tren
+from app.database import Base
+from app.estacion.models import Estacion
+from app.tren.models import Tren
 
 class Viaje(Base):
     __tablename__ = "VIAJE"

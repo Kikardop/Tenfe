@@ -4,12 +4,12 @@ from fastapi import HTTPException, Depends
 import jwt
 from passlib.context import CryptContext
 from pydantic import BaseModel
-from backend.app.usuario.models import Usuario
+from app.usuario.models import Usuario
 # Authorization
 from typing import Annotated
 from fastapi import HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from backend.app.database import get_db
+from app.database import get_db
 
 # This is the configuration for generating token hash
 SECRET_KEY = "67c82b6b6b49e47fff1a8b51915ad0daf262c4cb4a69795af9ac90f03ecae10b"
@@ -34,7 +34,7 @@ def create_access_token(data: dict, expires_delta: timedelta):
 
 # Authentication
 def login_user(db: Session, dni: str, password: str):
-    from backend.app.usuario.crud import get_usuario_dni
+    from app.usuario.crud import get_usuario_dni
     user = get_usuario_dni(db, dni)
     if user and pwd_context.verify(password, user.CONTRASEÑA):
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
@@ -66,7 +66,7 @@ async def is_valid_user(
             raise credentials_exception
     except jwt.InvalidTokenError:
         raise credentials_exception
-    from backend.app.usuario.crud import get_usuario_dni
+    from app.usuario.crud import get_usuario_dni
     user = get_usuario_dni(db, user_info.get('DNI'))
     if user is None:
         raise credentials_exception

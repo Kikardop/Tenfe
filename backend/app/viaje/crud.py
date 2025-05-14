@@ -4,15 +4,15 @@ from datetime import date
 from typing import List, Optional
 from urllib.parse import unquote
 import sqlalchemy
-from backend.app.auth import is_admin_user, is_valid_user
-from backend.app.main import app
-from backend.app.database import get_db
-from backend.app.usuario.schemas import UsuarioBase
-from backend.app.viaje.models  import Viaje
-from backend.app.viaje.schemas import ViajeCreate, ViajeResponse
-from backend.app.estacion.models import Estacion
-from backend.app.tren.models      import Tren
-from backend.app.billete.models import Billete
+from app.auth import is_admin_user, is_valid_user
+from app.main import app
+from app.database import get_db
+from app.usuario.schemas import UsuarioBase
+from app.viaje.models  import Viaje
+from app.viaje.schemas import ViajeCreate, ViajeResponse
+from app.estacion.models import Estacion
+from app.tren.models      import Tren
+from app.billete.models import Billete
 
 
 

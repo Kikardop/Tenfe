@@ -2,12 +2,12 @@ from typing import List
 from fastapi import FastAPI, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
-from backend.app.auth import is_admin_user, is_valid_user
-from backend.app.main import app
-from backend.app.database import get_db
-from backend.app.estacion.models import  Estacion
-from backend.app.estacion.schemas import EstacionCreate, EstacionResponse
-from backend.app.usuario.schemas import UsuarioBase
+from app.auth import is_admin_user, is_valid_user
+from app.main import app
+from app.database import get_db
+from app.estacion.models import  Estacion
+from app.estacion.schemas import EstacionCreate, EstacionResponse
+from app.usuario.schemas import UsuarioBase
 
 
 

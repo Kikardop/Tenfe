@@ -2,12 +2,12 @@ from typing import List
 from fastapi import FastAPI,  Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
-from backend.app.auth import is_admin_user
-from backend.app.main import app
-from backend.app.database import get_db
-from backend.app.tren.models import Tren
-from backend.app.tren.schemas import TrenCreate, TrenResponse
-from backend.app.usuario.schemas import UsuarioBase
+from app.auth import is_admin_user
+from app.main import app
+from app.database import get_db
+from app.tren.models import Tren
+from app.tren.schemas import TrenCreate, TrenResponse
+from app.usuario.schemas import UsuarioBase
 #En este archivo se implementan las funciones que atenderán cada 
 #llamada a la API. from sqlalchemy.orm import Session
 

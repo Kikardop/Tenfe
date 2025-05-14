@@ -1,11 +1,11 @@
 from fastapi import FastAPI, HTTPException, Depends, APIRouter
 import sqlalchemy
 from sqlalchemy.orm import Session
-from backend.app.auth import is_admin_user, is_valid_user
-from backend.app.main import app
-from backend.app.database import get_db
-from backend.app.usuario.models import Usuario
-from backend.app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, UsuarioLoginRequest
+from app.auth import is_admin_user, is_valid_user
+from app.main import app
+from app.database import get_db
+from app.usuario.models import Usuario
+from app.usuario.schemas import UsuarioCreate, UsuarioResponse, UsuarioBase, UsuarioLoginRequest
 from passlib.context import CryptContext
 from typing import List
 from datetime import date

@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String
 from sqlalchemy.orm import relationship
-from backend.app.database import Base
+from app.database import Base
 #Aquí es donde se definen los modelos de la BD. Para ello, se 
 #implementan los Objetos de Acceso a Datos (Data Access Object - DAO) usando la 
 #librería SQLAlchemy.
