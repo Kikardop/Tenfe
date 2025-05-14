@@ -27,6 +27,13 @@ NAME_REGEX = re.compile(r'^[A-Za-zÁÉÍÓÚÑáéíóúñ\s]+$')
 DNI_REGEX  = re.compile(r'^\d{8}[A-Za-z]$')
 CP_REGEX   = re.compile(r'^\d{5}$')
 
+ #Obtener usuario por DNI - Comprueba usuario
+def get_usuario_dni(db: Session, dni: str):
+    db_user = db.query(Usuario).filter(Usuario.DNI == dni).first()
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Usuario no encontrado")
+    return db_user
+
 def init_app(app):
     @app.post("/usuarios/validar")
     async def validar_datos_usuario(datos: UsuarioBase, db: Session = Depends(get_db)):
@@ -137,12 +144,7 @@ def init_app(app):
         return db_user
 
 
-    #Obtener usuario por DNI - Comprueba usuario
-    def get_usuario_dni(db: Session, dni: str):
-        db_user = db.query(Usuario).filter(Usuario.DNI == dni).first()
-        if not db_user:
-            raise HTTPException(status_code=401, detail="Usuario no encontrado")
-        return db_user
+   
 
 
 
