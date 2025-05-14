@@ -1,6 +1,6 @@
 import config from './config';
 //const apiBaseUrl = config.apiBaseUrl; // localhost
-const apiBaseUrl = config.apiBaseUrl; // webapp.azure.net:8000
+const apiBaseUrl = "/api"; // webapp.azure.net:8000
 
 // 0. Obtener el token de autenticación
 export function token() {
