@@ -3,11 +3,11 @@ FROM node:18-alpine AS builder
 WORKDIR /app
 
 # Copia los archivos necesarios
-COPY frontend/package.json frontend/package-lock.json ./
+COPY package.json package-lock.json ./
 RUN npm install
 
 # Copia todo el proyecto
-COPY frontend/ .
+COPY . .
 
 # Exponer el puerto 3000 (puerto por defecto de Next.js)
 EXPOSE 3000
