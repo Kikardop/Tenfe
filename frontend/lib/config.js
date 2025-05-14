@@ -1,5 +1,5 @@
 const config = {
-  apiBaseUrl: 'http://localhost:8000',
+  apiBaseUrl: 'mi-app-tenfe.francecentral.cloudapp.azure.com:8000',
 };
 
 export default config;
