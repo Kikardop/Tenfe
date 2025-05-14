@@ -9,7 +9,11 @@ from datetime import date
 from sqlalchemy.orm import Session
 from .database import *
 from fastapi.staticfiles import StaticFiles 
-
+from app.viaje.crud import init_app as init_viaje
+from app.usuario.crud import init_app as init_usuario
+from app.tren.crud import init_app as init_tren
+from app.billete.crud import init_app as init_billete
+from app.estacion.crud import init_app as init_estacion
 
 
 
@@ -30,13 +34,13 @@ app.add_middleware(
 )
 
 # Incluir las rutas del CRUD
-import app.billete.crud
-import app.viaje.crud
-import app.estacion.crud
-import app.tren.crud
-import app.usuario.crud 
-import app.usuario.schemas as user_schemas
+init_viaje(app)
+init_usuario(app)
+init_tren(app)
+init_billete(app)
+init_estacion(app)
 from app.usuario import crud as user_crud
+from app.usuario import schemas as user_schemas
 
 
 @app.get("/")

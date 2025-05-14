@@ -9,7 +9,7 @@ from app.usuario.models import Usuario
 from typing import Annotated
 from fastapi import HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from app.database import get_db
+from .database import get_db
 
 # This is the configuration for generating token hash
 SECRET_KEY = "67c82b6b6b49e47fff1a8b51915ad0daf262c4cb4a69795af9ac90f03ecae10b"
