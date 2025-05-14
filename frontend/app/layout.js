@@ -1,4 +1,4 @@
-import './globals.css';
+import '../globals.css';
 import Navbar from '@app/components/navbar';
 import { monstserrat } from '@app/components/fuentes';
 import Footer from '@app/components/footer';

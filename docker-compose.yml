@@ -44,10 +44,11 @@ services:
     networks:
       - tbw-net
     volumes:
-      - ./frontend:/app
+      - ./frontend:/app:delegated
+      - /app/node_modules
     stdin_open: true
     tty: true
-    restart: always
+    restart: "no"
     depends_on:
       - backend
 

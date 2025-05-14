@@ -1,9 +1,10 @@
+// jsconfig.json
 {
   "compilerOptions": {
-    "target": "ES6",         
-    "lib": ["ES6", "DOM"],   
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"]
+      "@app/*": ["app/*"]
     }
-  }
+  },
+  "include": ["app/**/*", "next-env.d.ts"]
 }

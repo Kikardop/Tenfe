@@ -1,16 +1,18 @@
-# Etapa 1: Desarrollo
-FROM node:18-alpine AS builder
+# ./frontend/Dockerfile
+
+FROM node:18-alpine
+
 WORKDIR /app
 
-# Copia los archivos necesarios
+# 1) Instalamos dependencias
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 
-# Copia todo el proyecto
+# 2) Copiamos resto del código
 COPY . .
 
-# Exponer el puerto 3000 (puerto por defecto de Next.js)
+# 3) Exponemos el puerto que usará Next.js
 EXPOSE 3000
 
-# Comando para iniciar Next.js en modo de desarrollo
-CMD ["npm", "run"]
+# 4) Arrancamos el dev-server de Next en todas las interfaces
+CMD ["npm", "run", "dev", "--", "-p", "3000", "-H", "0.0.0.0"]

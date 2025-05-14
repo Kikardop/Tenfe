@@ -17,7 +17,7 @@ from fastapi.staticfiles import StaticFiles
 
 
 app = FastAPI()
-app.mount("/public", StaticFiles(directory="backend/public"), name="public" )
+
 
 # Habilitar CORS
 app.add_middleware(
