@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+  mysql-db:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: admin
+      MYSQL_DATABASE: webapp
+      MYSQL_USER: usuario
+      MYSQL_PASSWORD: contrasena123
+    volumes:
+      - ./BD/webapp.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql-data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - tbw-net
+
+  backend:
+    build: ./backend
+    container_name: backend
+    depends_on:
+      - mysql-db
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_URL=mysql+pymysql://usuario:contrasena123@mysql-db:3306/webapp
+    volumes:
+      - ./backend:/app
+      - ./uploads:/uploads
+    networks:
+      - tbw-net
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "3000:3000"
+    networks:
+      - tbw-net
+    volumes:
+      - ./frontend:/app
+    stdin_open: true
+    tty: true
+    restart: always
+    depends_on:
+      - backend
+
+volumes:
+  mysql-data:
+    driver: local
+
+networks:
+  tbw-net:
+    driver: bridge
